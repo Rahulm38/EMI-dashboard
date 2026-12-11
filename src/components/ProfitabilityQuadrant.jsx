@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo } from 'react';
+import { memo, useRef, useState, useMemo } from 'react';
 import { Target } from 'lucide-react';
 import { Scatter } from 'react-chartjs-2';
 import { Chart as ChartJS, LinearScale, PointElement, Tooltip, Legend } from 'chart.js';
@@ -9,6 +9,8 @@ import { TENURE_CONFIG, getChartJsTooltipOptions, getTenureCategory, getTenureCo
 
 ChartJS.register(LinearScale, PointElement, Tooltip, Legend, zoomPlugin, annotationPlugin);
 
+const MAX_CANVAS_POINTS = 1200;
+
 const formatAxisTick = (value) => {
   const absVal = Math.abs(value);
   const sign = value < 0 ? '-' : '';
@@ -17,7 +19,7 @@ const formatAxisTick = (value) => {
   return `${sign}₹${Math.round(absVal)}`;
 };
 
-const ProfitabilityQuadrant = ({ data }) => {
+const ProfitabilityQuadrant = memo(({ data }) => {
   const chartRef = useRef(null);
   const [selectedTenures, setSelectedTenures] = useState([6, 12, 24, 36, 48]);
   const [hoveredTenure, setHoveredTenure] = useState(null);
@@ -37,17 +39,27 @@ const ProfitabilityQuadrant = ({ data }) => {
   const medianTicket = sortedTickets[Math.floor(sortedTickets.length / 2)]?.ticketSize || 0;
   const medianProfit = sortedProfits[Math.floor(sortedProfits.length / 2)]?.interestIncome || 0;
 
-  const chartData = {
+  const plottedData = useMemo(() => {
+    if (filteredData.length <= MAX_CANVAS_POINTS) return filteredData;
+    const step = filteredData.length / MAX_CANVAS_POINTS;
+    const sampled = [];
+    for (let i = 0; i < MAX_CANVAS_POINTS; i += 1) {
+      sampled.push(filteredData[Math.floor(i * step)]);
+    }
+    return sampled;
+  }, [filteredData]);
+
+  const chartData = useMemo(() => ({
     datasets: [{
       label: 'Bookings',
-      data: filteredData.map(d => ({ x: d.ticketSize, y: d.interestIncome, raw: d })),
-      backgroundColor: filteredData.map(d => withAlpha(getTenureColor(d.tenure), 'cc')),
-      borderColor: filteredData.map(d => getTenureColor(d.tenure)),
+      data: plottedData.map(d => ({ x: d.ticketSize, y: d.interestIncome, raw: d })),
+      backgroundColor: plottedData.map(d => withAlpha(getTenureColor(d.tenure), 'cc')),
+      borderColor: plottedData.map(d => getTenureColor(d.tenure)),
       borderWidth: 1,
-      pointRadius: 4,
-      hoverRadius: 6,
+      pointRadius: 3.5,
+      hoverRadius: 5.5,
     }]
-  };
+  }), [plottedData]);
 
   const options = useMemo(() => ({
     responsive: true,
@@ -252,6 +264,8 @@ const ProfitabilityQuadrant = ({ data }) => {
       </div>
     </div>
   );
-};
+});
+
+ProfitabilityQuadrant.displayName = 'ProfitabilityQuadrant';
 
 export default ProfitabilityQuadrant;

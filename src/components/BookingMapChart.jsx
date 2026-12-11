@@ -2,7 +2,7 @@ import Hammer from 'hammerjs';
 if (typeof window !== 'undefined') {
   window.Hammer = Hammer;
 }
-import { useRef, useState, useMemo } from 'react';
+import { memo, useRef, useState, useMemo } from 'react';
 import { Lightbulb } from 'lucide-react';
 import { Scatter } from 'react-chartjs-2';
 import { Chart as ChartJS, LinearScale, PointElement, Tooltip, Legend } from 'chart.js';
@@ -12,7 +12,9 @@ import { TENURE_CONFIG, getChartJsTooltipOptions, getTenureCategory, getTenureCo
 
 ChartJS.register(LinearScale, PointElement, Tooltip, Legend, zoomPlugin);
 
-const BookingMapChart = ({ scatterData }) => {
+const MAX_CANVAS_POINTS = 1200;
+
+const BookingMapChart = memo(({ scatterData }) => {
   const chartRef = useRef(null);
   const [isZoomed, setIsZoomed] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -26,17 +28,27 @@ const BookingMapChart = ({ scatterData }) => {
     return safeScatterData.filter(d => selectedTenures.includes(getTenureCategory(d.tenure)));
   }, [safeScatterData, selectedTenures]);
 
+  const plottedData = useMemo(() => {
+    if (filteredData.length <= MAX_CANVAS_POINTS) return filteredData;
+    const step = filteredData.length / MAX_CANVAS_POINTS;
+    const sampled = [];
+    for (let i = 0; i < MAX_CANVAS_POINTS; i += 1) {
+      sampled.push(filteredData[Math.floor(i * step)]);
+    }
+    return sampled;
+  }, [filteredData]);
+
   const data = useMemo(() => ({
     datasets: [{
       label: 'Bookings',
-      data: filteredData.map(d => ({ x: d.ticket, y: d.emi, raw: d })),
-      backgroundColor: filteredData.map(d => getTenureColor(d.tenure)),
-      borderColor: filteredData.map(d => d.roiHigh ? chartTheme.roiOutline : getTenureColor(d.tenure)),
-      borderWidth: filteredData.map(d => d.roiHigh ? 1 : 0),
-      pointRadius: filteredData.map(d => d.roiHigh ? 3.5 : 2.5),
-      hoverRadius: filteredData.map(d => d.roiHigh ? 5 : 4),
+      data: plottedData.map(d => ({ x: d.ticket, y: d.emi, raw: d })),
+      backgroundColor: plottedData.map(d => getTenureColor(d.tenure)),
+      borderColor: plottedData.map(d => d.roiHigh ? chartTheme.roiOutline : getTenureColor(d.tenure)),
+      borderWidth: plottedData.map(d => d.roiHigh ? 1 : 0),
+      pointRadius: plottedData.map(d => d.roiHigh ? 3.5 : 2.5),
+      hoverRadius: plottedData.map(d => d.roiHigh ? 5 : 4),
     }]
-  }), [filteredData, chartTheme.roiOutline]);
+  }), [plottedData, chartTheme.roiOutline]);
 
   const formatAxisTick = (value) => {
     const absVal = Math.abs(value);
@@ -283,6 +295,8 @@ const BookingMapChart = ({ scatterData }) => {
       </div>
     </div>
   );
-};
+});
+
+BookingMapChart.displayName = 'BookingMapChart';
 
 export default BookingMapChart;

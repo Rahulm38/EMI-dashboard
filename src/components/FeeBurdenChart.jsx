@@ -1,55 +1,69 @@
+import { memo, useMemo } from 'react';
 import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Label } from 'recharts';
 import { Sparkles } from 'lucide-react';
 import { formatCurrency } from '../utils/dataProcessor';
 
-const FeeBurdenChart = ({ data, feeBurdenByBracket }) => {
+const MAX_SVG_POINTS = 450;
+
+const FeeBurdenChart = memo(({ data, feeBurdenByBracket }) => {
+  const sampledData = useMemo(() => {
+    if (!data || data.length <= MAX_SVG_POINTS) return data || [];
+    const step = data.length / MAX_SVG_POINTS;
+    const result = [];
+    for (let i = 0; i < MAX_SVG_POINTS; i += 1) {
+      result.push(data[Math.floor(i * step)]);
+    }
+    return result;
+  }, [data]);
+
   if (!data || data.length === 0 || !feeBurdenByBracket) return null;
 
-  // Find lowest and highest average burden brackets
   let bestBracket = feeBurdenByBracket[0];
   let worstBracket = feeBurdenByBracket[0];
-  
-  feeBurdenByBracket.forEach(b => {
+
+  feeBurdenByBracket.forEach((b) => {
     if (b.avgBurden > 0 && b.avgBurden < bestBracket.avgBurden) bestBracket = b;
     if (b.avgBurden > worstBracket.avgBurden) worstBracket = b;
   });
-  
+
   const insight = `${bestBracket.name} loans average only ${bestBracket.avgBurden.toFixed(1)}% fee burden vs ${worstBracket.avgBurden.toFixed(1)}% for ${worstBracket.name}. Fee economics strongly favor larger ticket sizes.`;
 
   return (
-    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <div className="w-full h-full flex-col">
       <h2 className="card-title">Processing Fee vs Ticket Size</h2>
-      <p className="card-subtitle">Flat fees become a heavier burden on smaller loans. This shows the relationship per booking.</p>
-      
+      <p className="card-subtitle">
+        Fee burden (%) as a share of loan principal{data.length > MAX_SVG_POINTS ? ` (showing ${MAX_SVG_POINTS} representative points of ${data.length.toLocaleString('en-IN')})` : ''}.
+      </p>
+
       <div style={{ height: 300, minHeight: 300 }}>
         <ResponsiveContainer width="100%" height="100%">
-          <ScatterChart margin={{ top: 20, right: 30, left: 20, bottom: 25 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
-            <XAxis 
-              type="number" 
-              dataKey="ticketSize" 
-              name="Ticket Size" 
-              stroke="var(--text-tertiary)" 
-              tick={{fill: 'var(--text-tertiary)'}}
-              label={{ value: 'Ticket Size (₹)', position: 'insideBottom', offset: -5, fill: 'var(--text-secondary)', fontSize: 12, dy: 15 }}
+          <ScatterChart margin={{ top: 16, right: 24, left: 16, bottom: 24 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
+            <XAxis
+              type="number"
+              dataKey="ticketSize"
+              name="Ticket Size"
+              stroke="var(--chart-axis-line)"
+              tick={{ fill: 'var(--chart-axis-tick)' }}
+              label={{ value: 'Ticket Size (₹)', position: 'insideBottom', offset: -5, fill: 'var(--chart-axis-label)', fontSize: 11, dy: 14 }}
               tickFormatter={(val) => {
-                if (val >= 100000) return `${(val/100000).toFixed(1)}L`;
-                if (val >= 1000) return `${(val/1000).toFixed(0)}K`;
+                if (val >= 100000) return `${(val / 100000).toFixed(1)}L`;
+                if (val >= 1000) return `${(val / 1000).toFixed(0)}K`;
                 return val;
               }}
             />
-            <YAxis 
-              type="number" 
-              dataKey="feePct" 
-              name="Fee Burden" 
-              stroke="var(--text-tertiary)" 
-              tick={{fill: 'var(--text-tertiary)'}}
-              tickFormatter={(val) => `${val.toFixed(0)}%`} 
+            <YAxis
+              type="number"
+              dataKey="feePct"
+              name="Fee Burden"
+              stroke="var(--chart-axis-line)"
+              tick={{ fill: 'var(--chart-axis-tick)' }}
+              tickFormatter={(val) => `${val.toFixed(0)}%`}
             >
-              <Label value="Fee vs Principal (%)" angle={-90} position="insideLeft" fill="var(--text-secondary)" fontSize={12} dx={-10} style={{ textAnchor: 'middle' }} />
+              <Label value="Fee vs Principal (%)" angle={-90} position="insideLeft" fill="var(--chart-axis-label)" fontSize={11} dx={-8} style={{ textAnchor: 'middle' }} />
             </YAxis>
-            
-            <Tooltip 
+
+            <Tooltip
               cursor={{ strokeDasharray: '3 3' }}
               contentClassName="custom-tooltip"
               formatter={(value, name) => {
@@ -58,8 +72,8 @@ const FeeBurdenChart = ({ data, feeBurdenByBracket }) => {
                 return value;
               }}
             />
-            
-            <Scatter name="Bookings" data={data} fill="var(--accent-purple)" opacity={0.7} />
+
+            <Scatter name="Bookings" data={sampledData} fill="var(--accent-purple)" fillOpacity={0.55} isAnimationActive={false} />
           </ScatterChart>
         </ResponsiveContainer>
       </div>
@@ -70,6 +84,8 @@ const FeeBurdenChart = ({ data, feeBurdenByBracket }) => {
       </div>
     </div>
   );
-};
+});
+
+FeeBurdenChart.displayName = 'FeeBurdenChart';
 
 export default FeeBurdenChart;

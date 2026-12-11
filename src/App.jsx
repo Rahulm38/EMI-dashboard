@@ -1,10 +1,11 @@
-import { lazy, Suspense, useState, useEffect, useMemo } from 'react';
-import { DollarSign, Star, TrendingUp, LayoutGrid, Sliders } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { FlaskConical } from 'lucide-react';
 import { processCsvData, calculateMetrics, sanitizeCsvForStorage } from './utils/dataProcessor';
 import { generateDemoCsv } from './utils/demoData';
-import DashboardHeader from './components/DashboardHeader';
+import AppSidebar from './components/AppSidebar';
+import { WORKSPACE_TABS } from './utils/workspaces';
+import TopFilterBar from './components/TopFilterBar';
 import MailerPage from './components/MailerPage';
-import GlobalSlicers from './components/GlobalSlicers';
 import { EmptyDatabaseState, ErrorState, LoadingState, NoMatchingRecordsState } from './components/DashboardStates';
 
 const SummaryCards = lazy(() => import('./components/SummaryCards'));
@@ -19,8 +20,6 @@ const TemporalTrendsChart = lazy(() => import('./components/TemporalTrendsChart'
 const ProcessingFeeAnalysis = lazy(() => import('./components/ProcessingFeeAnalysis'));
 const TopBookingsTable = lazy(() => import('./components/TopBookingsTable'));
 const UserAveragesCard = lazy(() => import('./components/UserAveragesCard'));
-const SectionDivider = lazy(() => import('./components/SectionDivider'));
-
 const FeeBurdenChart = lazy(() => import('./components/FeeBurdenChart'));
 const ProfitabilityQuadrant = lazy(() => import('./components/ProfitabilityQuadrant'));
 const MarketingHeatmap = lazy(() => import('./components/MarketingHeatmap'));
@@ -28,25 +27,35 @@ const RevenueYieldCharts = lazy(() => import('./components/RevenueYieldCharts'))
 const BookingMapChart = lazy(() => import('./components/BookingMapChart'));
 const RepeatUserAnalytics = lazy(() => import('./components/RepeatUserAnalytics'));
 const PlatformMix = lazy(() => import('./components/PlatformMix'));
+const WhatIfSimulator = lazy(() => import('./components/WhatIfSimulator'));
+
+const EXPORT_COLUMNS = [
+  'user_id',
+  'os_type',
+  'card_id',
+  'plan_id',
+  'converted_amount',
+  'interest_rate',
+  'tenure',
+  'processing_fee',
+  'emi_amount_per_month',
+  'total_interest_amount',
+  'total_payable_amount',
+  'timestamp',
+];
 
 function App() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [fileName, setFileName] = useState('Demo portfolio');
-  const [theme, setTheme] = useState(localStorage.getItem('emi_dashboard_theme') || 'light');
-  const [isUploadHovered, setIsUploadHovered] = useState(false);
-  const [filters, setFilters] = useState({ startDate: '', endDate: '' });
-  const [view, setView] = useState('dashboard');
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('emi_dashboard_theme', theme);
-  }, [theme]);
+  const [fileName, setFileName] = useState('Synthetic demo portfolio');
+  const [isDemoData, setIsDemoData] = useState(true);
+  const [filters, setFilters] = useState({ startDate: '', endDate: '', platform: 'ALL' });
+  const [activeTab, setActiveTab] = useState('overview');
 
   const processAndSetData = (csvString) => {
     processCsvData(csvString)
-      .then(result => {
+      .then((result) => {
         if (!result.rawData || result.rawData.length === 0) {
           setData(null);
           setLoading(false);
@@ -54,8 +63,8 @@ function App() {
         }
 
         const validDates = result.rawData
-          .filter(d => d.date && !isNaN(d.date.getTime()))
-          .map(d => d.date);
+          .filter((d) => d.date && !isNaN(d.date.getTime()))
+          .map((d) => d.date);
 
         let minDateStr = '';
         let maxDateStr = '';
@@ -72,12 +81,11 @@ function App() {
         }
 
         setData({ ...result, minDateStr, maxDateStr, minDateTime, maxDateTime });
-        setFilters({ startDate: minDateStr, endDate: maxDateStr });
+        setFilters({ startDate: minDateStr, endDate: maxDateStr, platform: 'ALL' });
         setError(null);
         setLoading(false);
       })
-      .catch(parseErr => {
-        console.error('Failed to parse dashboard data', parseErr);
+      .catch(() => {
         setError('Failed to initialize the dashboard.');
         setLoading(false);
       });
@@ -86,50 +94,51 @@ function App() {
   useEffect(() => {
     try {
       localStorage.removeItem('latest_csv');
-    } catch (storageErr) {
-      console.warn('Could not clear legacy CSV cache.', storageErr);
+    } catch {
+      // Ignore storage access errors
     }
-
     processAndSetData(generateDemoCsv());
   }, []);
 
   const rawRows = data?.rawData;
 
-  const filteredLocalMetrics = useMemo(() => {
-    if (!rawRows) return null;
+  const filteredRows = useMemo(() => {
+    if (!rawRows) return [];
 
-    let filteredData = rawRows;
+    let result = rawRows;
     if (filters.startDate) {
       const start = new Date(filters.startDate);
-      filteredData = filteredData.filter(d => d.date && d.date >= start);
+      result = result.filter((d) => d.date && d.date >= start);
     }
     if (filters.endDate) {
       const end = new Date(filters.endDate);
       end.setHours(23, 59, 59, 999);
-      filteredData = filteredData.filter(d => d.date && d.date <= end);
+      result = result.filter((d) => d.date && d.date <= end);
+    }
+    if (filters.platform && filters.platform !== 'ALL') {
+      result = result.filter((d) => (d.os_type || 'Unknown') === filters.platform);
     }
 
-    return calculateMetrics(filteredData);
-  }, [rawRows, filters.startDate, filters.endDate]);
+    return result;
+  }, [rawRows, filters.startDate, filters.endDate, filters.platform]);
+
+  const filteredLocalMetrics = useMemo(() => {
+    if (!rawRows) return null;
+    return calculateMetrics(filteredRows);
+  }, [rawRows, filteredRows]);
 
   const mailerReport = useMemo(() => {
-    if (!rawRows?.length) return null;
+    if (!filteredRows.length) return null;
 
-    const inRangeRows = rawRows.filter((row) => {
-      if (!row.date || Number.isNaN(row.date.getTime())) return false;
-      const dateKey = row.date.toISOString().slice(0, 10);
-      return (!filters.startDate || dateKey >= filters.startDate)
-        && (!filters.endDate || dateKey <= filters.endDate);
-    });
+    const validRows = filteredRows.filter((row) => row.date && !Number.isNaN(row.date.getTime()));
+    if (!validRows.length) return null;
 
-    if (!inRangeRows.length) return null;
-
-    const reportDate = inRangeRows.reduce((latest, row) => {
+    const reportDate = validRows.reduce((latest, row) => {
       const dateKey = row.date.toISOString().slice(0, 10);
       return dateKey > latest ? dateKey : latest;
     }, '');
 
-    const reportRows = inRangeRows.filter(
+    const reportRows = validRows.filter(
       (row) => row.date.toISOString().slice(0, 10) === reportDate
     );
     if (!reportRows.length) return null;
@@ -163,7 +172,28 @@ function App() {
       leadingPlatform: leadingPlatform?.[0] || 'Unknown',
       leadingPlatformShare: leadingPlatform ? leadingPlatform[1] / reportRows.length : 0,
     };
-  }, [rawRows, filters.startDate, filters.endDate]);
+  }, [filteredRows]);
+
+  const handleExportCsv = useCallback(() => {
+    if (!filteredRows.length) return;
+    const csvLines = [
+      EXPORT_COLUMNS.join(','),
+      ...filteredRows.map((row) =>
+        EXPORT_COLUMNS.map((col) => {
+          const val = col === 'timestamp' && row.date ? row.date.toISOString() : (row[col] ?? '');
+          const str = String(val);
+          return str.includes(',') ? `"${str.replace(/"/g, '""')}"` : str;
+        }).join(',')
+      ),
+    ];
+    const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `emi-portfolio-${filters.startDate || 'all'}-to-${filters.endDate || 'all'}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }, [filteredRows, filters.startDate, filters.endDate]);
 
   const handleFileUpload = (event) => {
     const file = event.target.files[0];
@@ -176,24 +206,25 @@ function App() {
       return;
     }
 
-    setFileName(`${file.name} · local session only`);
+    setFileName(file.name);
+    setIsDemoData(false);
     setLoading(true);
     setError(null);
-    setFilters({ startDate: '', endDate: '' });
+    setFilters({ startDate: '', endDate: '', platform: 'ALL' });
 
     const reader = new FileReader();
     reader.onload = (e) => {
       const sanitizedCsv = sanitizeCsvForStorage(e.target.result);
 
       processCsvData(sanitizedCsv)
-        .then(result => {
+        .then((result) => {
           if (!result.rawData || result.rawData.length === 0) {
             throw new Error('No valid data found in CSV');
           }
 
           const validDates = result.rawData
-            .filter(d => d.date && !isNaN(d.date.getTime()))
-            .map(d => d.date);
+            .filter((d) => d.date && !isNaN(d.date.getTime()))
+            .map((d) => d.date);
 
           let minDateStr = '';
           let maxDateStr = '';
@@ -210,11 +241,11 @@ function App() {
           }
 
           setData({ ...result, minDateStr, maxDateStr, minDateTime, maxDateTime });
-          setFilters({ startDate: minDateStr, endDate: maxDateStr });
+          setFilters({ startDate: minDateStr, endDate: maxDateStr, platform: 'ALL' });
           setError(null);
           setLoading(false);
         })
-        .catch(err => {
+        .catch((err) => {
           setError(
             err.message === 'No valid data found in CSV'
               ? 'The uploaded file contains no valid EMI records.'
@@ -227,208 +258,216 @@ function App() {
   };
 
   const m = filteredLocalMetrics || data?.metrics;
+  const activeTabMeta = activeTab === 'mailer'
+    ? { label: 'EMI Mailer', description: 'Daily executive email digest preview · next-day delivery' }
+    : WORKSPACE_TABS.find((t) => t.id === activeTab) || WORKSPACE_TABS[0];
 
   return (
-    <div className="app-container">
-      <DashboardHeader
-        data={data}
-        view={view}
-        onViewChange={setView}
-        mailerReport={mailerReport}
+    <div className="app-shell">
+      <AppSidebar
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        isDemoData={isDemoData}
         fileName={fileName}
-        theme={theme}
-        isUploadHovered={isUploadHovered}
         onFileUpload={handleFileUpload}
-        onUploadHoverChange={setIsUploadHovered}
-        onThemeToggle={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}
+        onExportCsv={handleExportCsv}
+        canExport={!loading && filteredRows.length > 0}
       />
 
-      {loading && <LoadingState />}
+      <div className="app-main">
+        <TopFilterBar
+          title={activeTabMeta.label}
+          description={activeTabMeta.description}
+          showSlicers={!loading && activeTab !== 'mailer' && Boolean(data)}
+          data={data}
+          filters={filters}
+          setFilters={setFilters}
+          filteredCount={filteredRows.length}
+          totalCount={rawRows?.length || 0}
+        />
 
-      {error && <ErrorState error={error} />}
-
-      {!loading && !data && !error && <EmptyDatabaseState />}
-
-      {!loading && view === 'mailer' && data && (
-        <MailerPage report={mailerReport} fileName={fileName} />
-      )}
-
-      {!loading && view === 'dashboard' && data && <GlobalSlicers data={data} filters={filters} setFilters={setFilters} />}
-
-      {!loading && view === 'dashboard' && !m && (data?.rawData || data?.minDateStr) && <NoMatchingRecordsState />}
-
-      {!loading && view === 'dashboard' && m && (
-        <Suspense fallback={<LoadingState />}>
-        <div id="dashboard-content" className="dashboard-content">
-          <div id="overview" className="pdf-page-section section-anchor">
-            <div className="dashboard-grid">
-              <div className="col-span-12 glass-card flex-col">
-                <div className="overview-card-header">
-                  <h2 className="overview-card-title">Portfolio Overview</h2>
-                  <span className="date-pill">
-                    {m.summary.dateRange}
-                  </span>
-                </div>
-                <Suspense fallback={<div className="loading-overview">Loading overview...</div>}>
-                  <SummaryCards metrics={m.summary} />
-                </Suspense>
-              </div>
-            </div>
+        {!loading && isDemoData && data && activeTab !== 'mailer' && (
+          <div className="demo-banner" role="status">
+            <FlaskConical size={14} className="demo-banner-icon" />
+            <span>
+              <strong>Synthetic demo portfolio</strong> — all bookings, user IDs, and figures are simulated. Use <strong>Upload CSV</strong> in the sidebar to analyze your own file locally.
+            </span>
           </div>
+        )}
 
-          <SectionDivider id="activity" icon={<TrendingUp size={15} />} title="Conversion Activity" subtitle="Volume, velocity and day-of-week demand patterns" />
+        <main className="workspace-canvas">
+          {loading && <LoadingState />}
+          {error && <ErrorState error={error} />}
+          {!loading && !data && !error && <EmptyDatabaseState />}
 
-          <div className="pdf-page-section">
-            <div className="dashboard-grid">
-              <div className="col-span-12 glass-card animate-fade-in delay-3 flex-col">
-                <TemporalTrendsChart timeData={m.timeData} insight={m.insights.biggestDay} />
+          {!loading && data && activeTab === 'mailer' && (
+            <MailerPage report={mailerReport} fileName={fileName} />
+          )}
+
+          {!loading && data && activeTab !== 'mailer' && !m && <NoMatchingRecordsState />}
+
+          {!loading && data && activeTab !== 'mailer' && m && (
+            <Suspense fallback={<LoadingState />}>
+              <div className="workspace-stack">
+                {activeTab === 'overview' && (
+                  <>
+                    <div className="dashboard-grid">
+                      <div className="col-span-12 glass-card flex-col">
+                        <div className="overview-card-header">
+                          <h2 className="overview-card-title">Portfolio Overview</h2>
+                          <span className="date-pill">{m.summary.dateRange}</span>
+                        </div>
+                        <SummaryCards metrics={m.summary} />
+                      </div>
+                    </div>
+
+                    <div className="dashboard-grid">
+                      <div className="col-span-12 glass-card flex-col">
+                        <TemporalTrendsChart timeData={m.timeData} insight={m.insights.biggestDay} />
+                      </div>
+                    </div>
+
+                    <div className="dashboard-grid">
+                      <div className="col-span-12 glass-card flex-col">
+                        <PlatformMix data={m.platformData} insight={m.insights.platform} />
+                      </div>
+                    </div>
+
+                    <KeyTakeaways takeaways={m.keyTakeaways} />
+                  </>
+                )}
+
+                {activeTab === 'activity' && (
+                  <>
+                    <div className="dashboard-grid">
+                      <div className="col-span-12 glass-card flex-col">
+                        <TemporalTrendsChart timeData={m.timeData} insight={m.insights.biggestDay} />
+                      </div>
+                    </div>
+
+                    <div className="dashboard-grid">
+                      <div className="col-span-12 glass-card flex-col">
+                        <MarketingHeatmap data={m.heatmapData} />
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {activeTab === 'segments' && (
+                  <>
+                    <div className="dashboard-grid">
+                      <div className="col-span-12 glass-card flex-col">
+                        <BookingMapChart scatterData={m.scatterData} />
+                      </div>
+                    </div>
+
+                    <div className="dashboard-grid">
+                      <div className="col-span-12 glass-card flex-col">
+                        <SegmentMatrix matrix={m.matrix} ticketKeys={m.ticketKeys} emiKeys={m.emiKeys} />
+                      </div>
+                    </div>
+
+                    <div className="dashboard-grid">
+                      <div className="col-span-12 glass-card flex-col">
+                        <RoiMatrix matrix={m.roiMatrix} ticketKeys={m.ticketKeys} roiKeys={m.roiKeys} />
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {activeTab === 'revenue' && (
+                  <>
+                    <div className="dashboard-grid">
+                      <div className="col-span-12 glass-card flex-col">
+                        <RevenueYieldCharts tenureData={m.revenueByTenureData} roiData={m.revenueByRoiData} summary={m.summary} roiInsight={m.insights.roi} />
+                      </div>
+                    </div>
+
+                    <div className="dashboard-grid">
+                      <div className="col-span-12 glass-card flex-col">
+                        <ProfitabilityQuadrant data={m.quadrantData} />
+                      </div>
+                    </div>
+
+                    <div className="dashboard-grid">
+                      <div className="col-span-6 glass-card flex-col">
+                        <ProcessingFeeAnalysis feeData={m.feeData} insight={m.insights.fee} />
+                      </div>
+                      <div className="col-span-6 glass-card flex-col">
+                        <FeeBurdenChart data={m.quadrantData} feeBurdenByBracket={m.feeBurdenData} />
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {activeTab === 'loyalty' && (
+                  <>
+                    <div className="dashboard-grid">
+                      <div className="col-span-12 glass-card flex-col">
+                        <div className="card-header">
+                          <h2 className="card-title">Loan Averages</h2>
+                          <p className="card-subtitle">Typical ticket and monthly EMI across the converted portfolio</p>
+                        </div>
+                        <UserAveragesCard metrics={m.summary} />
+                      </div>
+                    </div>
+
+                    <div className="dashboard-grid">
+                      <div className="col-span-6 glass-card flex-col">
+                        <BookingSizeChart data={m.ticketData} insight={m.insights.ticket} />
+                      </div>
+                      <div className="col-span-6 glass-card flex-col">
+                        <EmiComfortChart data={m.emiData} insight={m.insights.emi} />
+                      </div>
+                    </div>
+
+                    <div className="dashboard-grid">
+                      <div className="col-span-12 glass-card flex-col">
+                        <TenureBehaviorChart data={m.tenureData} tenureByTicket={m.tenureByTicket} insight={m.insights.tenure} />
+                      </div>
+                    </div>
+
+                    <div className="dashboard-grid">
+                      <div className="col-span-12 glass-card flex-col">
+                        <ValueConcentrationChart topBookings={m.topBookings} totalConverted={m.summary.totalConverted} insight={m.insights.concentration} />
+                      </div>
+                    </div>
+
+                    <div className="dashboard-grid">
+                      <RepeatUserAnalytics metrics={m.summary} />
+                    </div>
+
+                    <div className="dashboard-grid">
+                      <div className="col-span-12 glass-card flex-col">
+                        <TopBookingsTable topBookings={m.topBookingsDetailed} />
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {activeTab === 'simulator' && (
+                  <div className="dashboard-grid">
+                    <div className="col-span-12 glass-card flex-col">
+                      <WhatIfSimulator rows={filteredRows} />
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
-          </div>
+            </Suspense>
+          )}
+        </main>
 
-          <div className="pdf-page-section">
-            <div className="dashboard-grid">
-              <div className="col-span-12 glass-card animate-fade-in delay-3 flex-col">
-                <MarketingHeatmap data={m.heatmapData} />
-              </div>
-            </div>
-          </div>
-
-          <SectionDivider id="segments" icon={<LayoutGrid size={15} />} title="Segment Landscape" subtitle="Ticket size × EMI footprint × ROI distribution across bookings" />
-
-          <div className="pdf-page-section">
-            <div className="dashboard-grid">
-              <div className="col-span-12 glass-card animate-fade-in delay-2 flex-col">
-                <BookingMapChart scatterData={m.scatterData} />
-              </div>
-            </div>
-          </div>
-
-          <div className="pdf-page-section">
-            <div className="dashboard-grid">
-              <div className="col-span-12 glass-card animate-fade-in delay-3 flex-col">
-                <SegmentMatrix matrix={m.matrix} ticketKeys={m.ticketKeys} emiKeys={m.emiKeys} />
-              </div>
-            </div>
-          </div>
-
-          <div className="pdf-page-section">
-            <div className="dashboard-grid">
-              <div className="col-span-12 glass-card animate-fade-in delay-4 flex-col">
-                <RoiMatrix matrix={m.roiMatrix} ticketKeys={m.ticketKeys} roiKeys={m.roiKeys} />
-              </div>
-            </div>
-          </div>
-
-          <SectionDivider id="revenue" icon={<DollarSign size={15} />} title="Revenue & Profitability" subtitle="Yield, fee structure and income concentration across the portfolio" />
-
-          <div className="pdf-page-section">
-            <div className="dashboard-grid">
-              <div className="col-span-12 glass-card animate-fade-in delay-3 flex-col">
-                <RevenueYieldCharts tenureData={m.revenueByTenureData} roiData={m.revenueByRoiData} summary={m.summary} roiInsight={m.insights.roi} />
-              </div>
-            </div>
-          </div>
-
-          <div className="pdf-page-section">
-            <div className="dashboard-grid">
-              <div className="col-span-12 glass-card animate-fade-in delay-3 flex-col">
-                <ProfitabilityQuadrant data={m.quadrantData} />
-              </div>
-            </div>
-          </div>
-
-          <div className="pdf-page-section">
-            <div className="dashboard-grid">
-              <div className="col-span-6 glass-card animate-fade-in delay-3 flex-col">
-                <ProcessingFeeAnalysis feeData={m.feeData} insight={m.insights.fee} />
-              </div>
-              <div className="col-span-6 glass-card animate-fade-in delay-3 flex-col">
-                <FeeBurdenChart data={m.quadrantData} feeBurdenByBracket={m.feeBurdenData} />
-              </div>
-            </div>
-          </div>
-
-          <div className="pdf-page-section">
-            <div className="dashboard-grid">
-              <div className="col-span-12 glass-card animate-fade-in delay-3 flex-col">
-                <PlatformMix data={m.platformData} insight={m.insights.platform} />
-              </div>
-            </div>
-          </div>
-
-          <SectionDivider id="product" icon={<Sliders size={15} />} title="Loan Product Behaviour" subtitle="Ticket distribution, EMI affordability and tenure preference" />
-
-          <div className="pdf-page-section">
-            <div className="dashboard-grid">
-              <div className="col-span-12 glass-card animate-fade-in delay-3 flex-col">
-                <div className="card-header">
-                  <h2 className="card-title">Loan Averages</h2>
-                  <p className="card-subtitle">Typical ticket and EMI across the converted portfolio</p>
-                </div>
-                <UserAveragesCard metrics={m.summary} />
-              </div>
-            </div>
-          </div>
-
-          <div className="pdf-page-section">
-            <div className="dashboard-grid">
-              <div className="col-span-6 glass-card animate-fade-in delay-3 flex-col">
-                <BookingSizeChart data={m.ticketData} insight={m.insights.ticket} />
-              </div>
-              <div className="col-span-6 glass-card animate-fade-in delay-3 flex-col">
-                <EmiComfortChart data={m.emiData} insight={m.insights.emi} />
-              </div>
-            </div>
-          </div>
-
-          <div className="pdf-page-section">
-            <div className="dashboard-grid">
-              <div className="col-span-12 glass-card animate-fade-in delay-3 flex-col">
-                <TenureBehaviorChart data={m.tenureData} tenureByTicket={m.tenureByTicket} insight={m.insights.tenure} />
-              </div>
-            </div>
-          </div>
-
-          <SectionDivider id="loyalty" icon={<Star size={15} />} title="Customer Quality & Loyalty" subtitle="Repeat borrowers, value concentration and largest individual bookings" />
-
-          <div className="pdf-page-section">
-            <div className="dashboard-grid">
-              <div className="col-span-12 glass-card animate-fade-in delay-3 flex-col">
-                <ValueConcentrationChart topBookings={m.topBookings} totalConverted={m.summary.totalConverted} insight={m.insights.concentration} />
-              </div>
-            </div>
-          </div>
-
-          <div className="pdf-page-section">
-            <div className="dashboard-grid">
-              <RepeatUserAnalytics metrics={m.summary} />
-            </div>
-          </div>
-
-          <div className="pdf-page-section">
-            <div className="dashboard-grid">
-              <div className="col-span-12 glass-card animate-fade-in delay-3 flex-col">
-                <TopBookingsTable topBookings={m.topBookingsDetailed} />
-              </div>
-            </div>
-          </div>
-
-          <KeyTakeaways takeaways={m.keyTakeaways} />
-        </div>
-        </Suspense>
-      )}
-
-      <footer className="legal-footer">
-        <span>Demo only. Use synthetic values; do not upload real personal or customer data.</span>
-        <nav aria-label="Legal and privacy">
-          <a href="https://github.com/Rahulm38/EMI-dashboard/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT license</a>
-          <a href="https://github.com/Rahulm38/EMI-dashboard/blob/main/LICENSE_SCOPE.md" target="_blank" rel="noreferrer">License scope</a>
-          <a href="https://github.com/Rahulm38/EMI-dashboard/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">Privacy</a>
-          <a href="https://github.com/Rahulm38/EMI-dashboard/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noreferrer">Third-party notices</a>
-          <a href="https://github.com/Rahulm38/EMI-dashboard/blob/main/SECURITY.md" target="_blank" rel="noreferrer">Security</a>
-        </nav>
-      </footer>
+        <footer className="legal-footer">
+          <span>Demo only. Use synthetic values; do not upload real personal or customer data.</span>
+          <nav aria-label="Legal and privacy">
+            <a href="https://github.com/Rahulm38/EMI-dashboard/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT license</a>
+            <a href="https://github.com/Rahulm38/EMI-dashboard/blob/main/LICENSE_SCOPE.md" target="_blank" rel="noreferrer">License scope</a>
+            <a href="https://github.com/Rahulm38/EMI-dashboard/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">Privacy</a>
+            <a href="https://github.com/Rahulm38/EMI-dashboard/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noreferrer">Third-party notices</a>
+            <a href="https://github.com/Rahulm38/EMI-dashboard/blob/main/SECURITY.md" target="_blank" rel="noreferrer">Security</a>
+          </nav>
+        </footer>
+      </div>
     </div>
   );
 }

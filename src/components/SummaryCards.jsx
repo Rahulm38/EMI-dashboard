@@ -8,6 +8,14 @@ const SummaryCards = ({ metrics }) => {
   const portfolioYieldPct = metrics.totalConverted > 0
     ? ((metrics.totalRevenue / metrics.totalConverted) * 100).toFixed(1)
     : '0.0';
+  const totalRevenue = metrics.totalRevenue || 0;
+  const interestSharePct = totalRevenue > 0
+    ? Math.round((metrics.totalInterest / totalRevenue) * 100)
+    : 0;
+  const feeSharePct = totalRevenue > 0 ? 100 - interestSharePct : 0;
+  const avgRevenuePerBooking = metrics.totalBookings > 0
+    ? totalRevenue / metrics.totalBookings
+    : 0;
 
   return (
     <div className="overview-summary">
@@ -19,7 +27,7 @@ const SummaryCards = ({ metrics }) => {
               <Receipt size={15} />
             </span>
           </div>
-          <span className="metric-value">{metrics.totalBookings}</span>
+          <span className="metric-value">{metrics.totalBookings.toLocaleString('en-IN')}</span>
           <span className="metric-sub">{bookingsPerUser} plans per user</span>
         </div>
 
@@ -30,7 +38,7 @@ const SummaryCards = ({ metrics }) => {
               <Users size={15} />
             </span>
           </div>
-          <span className="metric-value">{metrics.uniqueUsers}</span>
+          <span className="metric-value">{metrics.uniqueUsers.toLocaleString('en-IN')}</span>
           <span className="metric-sub">Active converted borrowers</span>
         </div>
 
@@ -44,7 +52,7 @@ const SummaryCards = ({ metrics }) => {
           <span className="metric-value text-primary">
             {formatCurrency(metrics.totalConverted)}
           </span>
-          <span className="metric-sub">Avg {formatCurrency(metrics.avgTicket)} per booking</span>
+          <span className="metric-sub">Avg {formatCurrency(metrics.avgTicket)} · Med {formatCurrency(metrics.medianTicket)}</span>
         </div>
 
         <div className="metric-item overview-kpi-tile">
@@ -55,11 +63,42 @@ const SummaryCards = ({ metrics }) => {
             </span>
           </div>
           <span className="metric-value text-emerald">
-            {formatCurrency(metrics.totalRevenue)}
+            {formatCurrency(totalRevenue)}
           </span>
           <span className="metric-sub">
-            {portfolioYieldPct}% yield · Int {formatCurrency(metrics.totalInterest)} + Fees {formatCurrency(metrics.totalProcessingFee)}
+            {portfolioYieldPct}% gross yield · {formatCurrency(avgRevenuePerBooking)}/booking
           </span>
+        </div>
+      </div>
+
+      <div className="unit-econ-strip">
+        <div className="unit-econ-mix">
+          <div className="unit-econ-mix-header">
+            <span>Revenue Composition</span>
+            <span className="unit-econ-mix-legend">
+              <span><i className="dot dot--emerald" />Interest {interestSharePct}% ({formatCurrency(metrics.totalInterest)})</span>
+              <span><i className="dot dot--purple" />Fees {feeSharePct}% ({formatCurrency(metrics.totalProcessingFee)})</span>
+            </span>
+          </div>
+          <div className="unit-econ-bar" aria-hidden="true">
+            <div className="unit-econ-bar-seg unit-econ-bar-seg--emerald" style={{ width: `${interestSharePct}%` }} />
+            <div className="unit-econ-bar-seg unit-econ-bar-seg--purple" style={{ width: `${feeSharePct}%` }} />
+          </div>
+        </div>
+
+        <div className="unit-econ-pills">
+          <div className="unit-econ-stat">
+            <span className="unit-econ-label">Avg EMI</span>
+            <strong className="unit-econ-val">{formatCurrency(metrics.avgEmi)}/mo</strong>
+          </div>
+          <div className="unit-econ-stat">
+            <span className="unit-econ-label">Median EMI</span>
+            <strong className="unit-econ-val">{formatCurrency(metrics.medianEmi)}/mo</strong>
+          </div>
+          <div className="unit-econ-stat">
+            <span className="unit-econ-label">Gross Yield</span>
+            <strong className="unit-econ-val text-emerald">{portfolioYieldPct}%</strong>
+          </div>
         </div>
       </div>
     </div>

@@ -242,22 +242,22 @@ const RepeatUserAnalytics = ({ metrics }) => {
                       <td style={{ textAlign: 'center' }}>
                         <span className="segment-tag">{user.timeSequence}</span>
                       </td>
-                      <td style={{ minWidth: '350px' }}>
-                        <div style={{ 
-                          fontSize: '0.8rem', 
-                          color: user.pattern.includes('Warning') ? '#f87171' : 
-                                 user.pattern.includes('another card') ? '#818cf8' : 
-                                 user.pattern.includes('larger') ? '#34d399' : 
-                                 user.pattern.includes('smaller') ? '#fbbf24' : 
+                      <td style={{ minWidth: '320px' }}>
+                        <div style={{
+                          fontSize: '0.8rem',
+                          color: user.pattern.includes('Warning') ? 'var(--rose)' :
+                                 user.pattern.includes('another card') ? 'var(--primary)' :
+                                 user.pattern.includes('larger') ? 'var(--emerald)' :
+                                 user.pattern.includes('smaller') ? 'var(--amber)' :
                                  'var(--text-secondary)',
-                          lineHeight: '1.4',
-                          padding: '0.5rem',
-                          background: user.pattern.includes('Warning') ? 'rgba(248, 113, 113, 0.05)' : 
-                                      user.pattern.includes('another card') ? 'rgba(129, 140, 248, 0.05)' : 
+                          lineHeight: '1.45',
+                          padding: '0.45rem 0.6rem',
+                          background: user.pattern.includes('Warning') ? 'var(--rose-bg)' :
+                                      user.pattern.includes('another card') ? 'var(--primary-glow)' :
                                       'transparent',
                           borderRadius: '6px',
-                          border: user.pattern.includes('Warning') ? '1px solid rgba(248, 113, 113, 0.2)' : 
-                                  user.pattern.includes('another card') ? '1px solid rgba(129, 140, 248, 0.2)' : 
+                          border: user.pattern.includes('Warning') ? '1px solid var(--rose-border)' :
+                                  user.pattern.includes('another card') ? '1px solid var(--primary-border)' :
                                   'none'
                         }}>
                           {user.pattern}

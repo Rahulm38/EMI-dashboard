@@ -26,10 +26,9 @@ const ProcessingFeeAnalysis = ({ feeData, insight }) => {
               tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
               width={60}
             />
-            <Tooltip 
-              cursor={{ fill: 'var(--bg-hover)' }}
+            <Tooltip
+              cursor={{ fill: 'var(--chart-cursor-fill)' }}
               formatter={(value) => [`${value} Users`, 'Count']}
-              contentStyle={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-default)', color: 'var(--text-primary)' }}
             />
             <Bar 
               dataKey="count" 

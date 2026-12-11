@@ -7,9 +7,8 @@ const KeyTakeaways = ({ takeaways }) => {
   const { valueConcentration, affordability, roiTolerance, bestSegment } = takeaways;
 
   return (
-    <div className="pdf-page-section">
-      <div className="dashboard-grid">
-        <div className="col-span-12 glass-card flex-col">
+    <div className="dashboard-grid">
+      <div className="col-span-12 glass-card flex-col">
           <div className="card-header">
             <h2 className="card-title">Executive Summary</h2>
             <p className="card-subtitle">Key portfolio drivers across concentration, affordability, pricing and segment fit</p>
@@ -64,7 +63,6 @@ const KeyTakeaways = ({ takeaways }) => {
               </div>
             )}
           </div>
-        </div>
       </div>
     </div>
   );

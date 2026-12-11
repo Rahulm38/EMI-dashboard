@@ -2,7 +2,7 @@ import { FileSpreadsheet, RefreshCw } from 'lucide-react';
 
 export const LoadingState = () => (
   <div className="dashboard-state dashboard-state--loading">
-    <RefreshCw className="spin" size={32} />
+    <RefreshCw className="spin" size={28} />
   </div>
 );
 
@@ -13,11 +13,11 @@ export const ErrorState = ({ error }) => (
 );
 
 export const EmptyDatabaseState = () => (
-  <div className="dashboard-state dashboard-state--empty animate-fade-in">
-    <FileSpreadsheet size={48} className="dashboard-state-icon" />
+  <div className="dashboard-state dashboard-state--empty">
+    <FileSpreadsheet size={40} className="dashboard-state-icon" />
     <h2>No Data Available</h2>
     <p>
-      The global database is currently empty. Please use the <strong>Upload CSV</strong> button in the top right to analyze your file and sync it with the team.
+      Use <strong>Upload CSV</strong> in the top right to analyze your EMI dataset locally in this browser session.
     </p>
   </div>
 );
@@ -25,6 +25,6 @@ export const EmptyDatabaseState = () => (
 export const NoMatchingRecordsState = () => (
   <div className="dashboard-state dashboard-state--no-results">
     <h2>No matching records</h2>
-    <p>Try adjusting your global filters.</p>
+    <p>Try widening or resetting the date range in the control bar.</p>
   </div>
 );
