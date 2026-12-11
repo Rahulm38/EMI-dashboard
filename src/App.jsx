@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { processCsvData, calculateMetrics, sanitizeCsvForStorage } from './utils/dataProcessor';
 import { generateDemoCsv } from './utils/demoData';
 import AppSidebar from './components/AppSidebar';
@@ -191,6 +191,7 @@ function App() {
   const [filters, setFilters] = useState({ startDate: '', endDate: '', platform: 'ALL' });
   const [view, setView] = useState('dashboard');
   const [activeSection, setActiveSection] = useState('overview');
+  const clickLockUntilRef = useRef(0);
 
   const processAndSetData = (csvString) => {
     processCsvData(csvString)
@@ -239,30 +240,53 @@ function App() {
     processAndSetData(generateDemoCsv());
   }, []);
 
-  // Automatically highlight the active section in the left sidebar as the user scrolls
+  // Live scroll-spy: reads section positions on scroll (immune to Suspense lazy-mount timing)
   useEffect(() => {
-    if (view !== 'dashboard' || loading || !data || typeof IntersectionObserver === 'undefined') {
+    if (view !== 'dashboard' || loading || !data) {
       return undefined;
     }
 
     const sectionIds = WORKSPACE_TABS.map((t) => t.id);
-    const elements = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
-    if (!elements.length) return undefined;
+    let rafId = 0;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]?.target?.id) {
-          setActiveSection(visible[0].target.id);
+    const computeActiveSection = () => {
+      rafId = 0;
+      if (Date.now() < clickLockUntilRef.current) return;
+
+      const doc = document.documentElement;
+      const atBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 28;
+      if (atBottom) {
+        const lastId = sectionIds[sectionIds.length - 1];
+        setActiveSection((prev) => (prev === lastId ? prev : lastId));
+        return;
+      }
+
+      const threshold = 175;
+      let currentId = sectionIds[0];
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= threshold) {
+          currentId = id;
         }
-      },
-      { rootMargin: '-14% 0px -65% 0px', threshold: 0 }
-    );
+      }
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+      setActiveSection((prev) => (prev === currentId ? prev : currentId));
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(computeActiveSection);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    onScroll();
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, [view, loading, data]);
 
   const handleSelectTab = useCallback((tabId) => {
@@ -272,6 +296,7 @@ function App() {
       return;
     }
 
+    clickLockUntilRef.current = Date.now() + 650;
     setActiveSection(tabId);
     if (view !== 'dashboard') {
       setView('dashboard');
@@ -445,9 +470,13 @@ function App() {
   };
 
   const m = filteredLocalMetrics || data?.metrics;
+  const activeTabIndex = WORKSPACE_TABS.findIndex((t) => t.id === activeSection);
   const activeTabMeta = view === 'mailer'
     ? { label: 'EMI Mailer', description: 'Daily executive email digest preview · next-day delivery' }
-    : WORKSPACE_TABS.find((t) => t.id === activeSection) || WORKSPACE_TABS[0];
+    : WORKSPACE_TABS[activeTabIndex] || WORKSPACE_TABS[0];
+  const sectionBadge = view === 'mailer'
+    ? 'MAILER'
+    : `${String((activeTabIndex >= 0 ? activeTabIndex : 0) + 1).padStart(2, '0')} / ${String(WORKSPACE_TABS.length).padStart(2, '0')}`;
 
   return (
     <div className="app-shell">
@@ -463,6 +492,7 @@ function App() {
 
       <div className="app-main">
         <TopFilterBar
+          sectionBadge={sectionBadge}
           title={activeTabMeta.label}
           description={activeTabMeta.description}
           showSlicers={!loading && view === 'dashboard' && Boolean(data)}

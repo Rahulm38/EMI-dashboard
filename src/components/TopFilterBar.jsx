@@ -41,6 +41,7 @@ const ScrollProgressLine = () => {
 };
 
 const TopFilterBar = ({
+  sectionBadge,
   title,
   description,
   showSlicers,
@@ -84,7 +85,10 @@ const TopFilterBar = ({
   return (
     <header className="workspace-topbar workspace-topbar--sticky">
       <div className="workspace-topbar-title">
-        <h1>{title}</h1>
+        <div className="workspace-topbar-heading-row">
+          {sectionBadge && <span className="topbar-chapter-pill">{sectionBadge}</span>}
+          <h1>{title}</h1>
+        </div>
         <p>{description}</p>
       </div>
 

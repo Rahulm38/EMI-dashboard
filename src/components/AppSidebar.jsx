@@ -74,7 +74,7 @@ const AppSidebar = ({
     <div className="sidebar-nav-section">
       <span className="sidebar-section-label">Analytics</span>
       <nav className="sidebar-nav" aria-label="Analytics workspaces">
-        {WORKSPACE_TABS.map((tab) => {
+        {WORKSPACE_TABS.map((tab, idx) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           return (
@@ -87,6 +87,7 @@ const AppSidebar = ({
             >
               <Icon size={16} />
               <span>{tab.label}</span>
+              <span className="sidebar-nav-idx">{String(idx + 1).padStart(2, '0')}</span>
             </button>
           );
         })}

@@ -226,7 +226,7 @@ body {
   color: var(--text-secondary);
   background-color: var(--bg-root);
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* ── Scrollbar ──────────────────────────────────────────────── */
@@ -406,11 +406,24 @@ body {
   content: '';
   position: absolute;
   left: -1px;
-  top: 22%;
-  bottom: 22%;
+  top: 20%;
+  bottom: 20%;
   width: 3px;
   border-radius: var(--radius-full);
   background: var(--primary);
+}
+
+.sidebar-nav-idx {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: color var(--duration-sm) ease;
+}
+
+.sidebar-nav-item.active .sidebar-nav-idx {
+  color: var(--primary);
 }
 
 .sidebar-upload-item {
@@ -513,6 +526,26 @@ body {
   height: 100%;
   background: linear-gradient(90deg, var(--primary), var(--emerald));
   transition: width 80ms linear;
+}
+
+.workspace-topbar-heading-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.topbar-chapter-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--primary-glow);
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 .workspace-topbar-title h1 {
