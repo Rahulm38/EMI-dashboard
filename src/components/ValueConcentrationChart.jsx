@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Label } from 'recharts';
+import { Sparkles } from 'lucide-react';
 import { formatCurrency } from '../utils/dataProcessor';
 import DOMPurify from 'dompurify';
 
@@ -64,7 +65,7 @@ const ValueConcentrationChart = ({ topBookings, totalConverted, insight }) => {
       
       {insight && (
         <div className="insight-callout">
-          <span className="insight-callout-icon">✨</span>
+          <span className="insight-callout-icon"><Sparkles size={15} /></span>
           <span className="insight-callout-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(insight) }}></span>
         </div>
       )}

@@ -1,4 +1,5 @@
 import { ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Label } from 'recharts';
+import { Sparkles } from 'lucide-react';
 import DOMPurify from 'dompurify';
 
 const BookingSizeChart = ({ data, insight }) => {
@@ -42,7 +43,7 @@ const BookingSizeChart = ({ data, insight }) => {
       
       {insight && (
         <div className="insight-callout">
-          <span className="insight-callout-icon">✨</span>
+          <span className="insight-callout-icon"><Sparkles size={15} /></span>
           <span className="insight-callout-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(insight) }}></span>
         </div>
       )}

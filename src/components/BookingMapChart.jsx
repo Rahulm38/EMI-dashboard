@@ -3,6 +3,7 @@ if (typeof window !== 'undefined') {
   window.Hammer = Hammer;
 }
 import { useRef, useState, useMemo } from 'react';
+import { Lightbulb } from 'lucide-react';
 import { Scatter } from 'react-chartjs-2';
 import { Chart as ChartJS, LinearScale, PointElement, Tooltip, Legend } from 'chart.js';
 import zoomPlugin from 'chartjs-plugin-zoom';
@@ -182,20 +183,7 @@ const BookingMapChart = ({ scatterData }) => {
           <p className="card-subtitle">Each dot is a booking. Colored by tenure. Clusters show where customers prefer to land.</p>
         </div>
         {isZoomed && (
-          <button 
-            onClick={resetZoom}
-            style={{
-              padding: '6px 12px',
-              backgroundColor: 'var(--primary)',
-              border: 'none',
-              borderRadius: '6px',
-              color: 'var(--text-primary)',
-              cursor: 'pointer',
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              boxShadow: '0 4px 6px -1px rgba(99, 102, 241, 0.4)'
-            }}
-          >
+          <button type="button" onClick={resetZoom} className="btn-zoom-reset">
             Reset Zoom
           </button>
         )}
@@ -290,7 +278,7 @@ const BookingMapChart = ({ scatterData }) => {
       </div>
       
       <div className="insight-callout">
-        <span className="insight-callout-icon">💡</span>
+        <span className="insight-callout-icon"><Lightbulb size={15} /></span>
         {insightContent}
       </div>
     </div>

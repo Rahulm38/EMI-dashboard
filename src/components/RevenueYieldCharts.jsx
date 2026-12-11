@@ -1,4 +1,5 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Label, LabelList } from 'recharts';
+import { Lightbulb } from 'lucide-react';
 import DOMPurify from 'dompurify';
 import { formatCurrency } from '../utils/dataProcessor';
 
@@ -16,7 +17,7 @@ const CustomTooltip = ({ active, payload, label }) => {
         </div>
         <div className="tooltip-item">
           <span className="tooltip-label">Share of Interest:</span>
-          <span className="tooltip-value" style={{ color: 'var(--money)' }}>
+          <span className="tooltip-value" style={{ color: 'var(--emerald)' }}>
             {data.iShare.toFixed(1)}%
           </span>
         </div>
@@ -139,7 +140,7 @@ const RevenueYieldCharts = ({ tenureData, roiData, summary, roiInsight }) => {
           </div>
           {insightContent && (
             <div className="insight-callout" style={{ marginTop: '0.5rem' }}>
-              <span className="insight-callout-icon">💡</span>
+              <span className="insight-callout-icon"><Lightbulb size={15} /></span>
               <span className="insight-callout-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(insightContent) }}></span>
             </div>
           )}
@@ -191,7 +192,7 @@ const RevenueYieldCharts = ({ tenureData, roiData, summary, roiInsight }) => {
           </div>
           {roiInsight && (
             <div className="insight-callout" style={{ marginTop: '0.5rem' }}>
-              <span className="insight-callout-icon">💡</span>
+              <span className="insight-callout-icon"><Lightbulb size={15} /></span>
               <span className="insight-callout-text">
                 <strong>ROI tolerance is real.</strong> {roiInsight}
               </span>

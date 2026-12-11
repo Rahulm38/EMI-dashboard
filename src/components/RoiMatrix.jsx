@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Sparkles } from 'lucide-react';
 import DOMPurify from 'dompurify';
 import { formatCurrency } from '../utils/dataProcessor';
 import DrillDownModal from './DrillDownModal';
@@ -107,7 +108,7 @@ const RoiMatrix = ({ matrix, ticketKeys = [], roiKeys = [] }) => {
 
       {getDynamicInsight() && (
         <div className="insight-callout insight-callout--spaced">
-          <span className="insight-callout-icon">✨</span>
+          <span className="insight-callout-icon"><Sparkles size={15} /></span>
           <span className="insight-callout-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(getDynamicInsight()) }}></span>
         </div>
       )}

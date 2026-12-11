@@ -1,4 +1,4 @@
-import { ArrowLeft, Mail, Moon, Sun, UploadCloud } from 'lucide-react';
+import { ArrowLeft, BarChart3, Mail, Moon, Sun, UploadCloud } from 'lucide-react';
 
 const formatDataRange = (data, fileName) => {
   if (!data?.minDateTime || !data?.maxDateTime) return fileName;
@@ -12,7 +12,7 @@ const formatDataRange = (data, fileName) => {
     hour12: true,
   });
 
-  return `Data from ${format(data.minDateTime)} to ${format(data.maxDateTime)}`;
+  return `${format(data.minDateTime)} – ${format(data.maxDateTime)}`;
 };
 
 const formatDay = (value) => {
@@ -29,7 +29,6 @@ const DashboardHeader = ({
   data,
   fileName,
   theme,
-  showThemeHint,
   isUploadHovered,
   onFileUpload,
   onUploadHoverChange,
@@ -38,18 +37,23 @@ const DashboardHeader = ({
   onViewChange,
   mailerReport,
 }) => (
-  <header className="header animate-fade-in delay-1">
-    <div>
-      <h1 className="header-title">{view === 'mailer' ? 'EMI Mailer' : 'EMI Dashboard'}</h1>
-      <p className="header-subtitle">
-        <span className="header-data-range">
-          {view === 'mailer'
-            ? mailerReport
-              ? 'Daily preview · ' + formatDay(mailerReport.reportDate) + ' data · delivery ' + formatDay(mailerReport.deliveryDate)
-              : 'Daily email preview · next-day delivery'
-            : formatDataRange(data, fileName)}
-        </span>
-      </p>
+  <header className="header">
+    <div className="header-brand">
+      <div className="header-brand-mark" aria-hidden="true">
+        <BarChart3 size={20} strokeWidth={2.2} />
+      </div>
+      <div>
+        <h1 className="header-title">{view === 'mailer' ? 'EMI Mailer' : 'EMI Portfolio Analytics'}</h1>
+        <p className="header-subtitle">
+          <span className="header-data-range">
+            {view === 'mailer'
+              ? mailerReport
+                ? 'Daily preview · ' + formatDay(mailerReport.reportDate) + ' data · delivery ' + formatDay(mailerReport.deliveryDate)
+                : 'Daily email preview · next-day delivery'
+              : formatDataRange(data, fileName)}
+          </span>
+        </p>
+      </div>
     </div>
 
     <div className="header-actions">
@@ -60,7 +64,7 @@ const DashboardHeader = ({
           className="btn-secondary mailer-nav-button"
           title="Return to the dashboard"
         >
-          <ArrowLeft size={16} />
+          <ArrowLeft size={15} />
           <span>Dashboard</span>
         </button>
       ) : (
@@ -70,7 +74,7 @@ const DashboardHeader = ({
           className="btn-secondary mailer-nav-button"
           title="Preview the daily EMI email digest"
         >
-          <Mail size={16} />
+          <Mail size={15} />
           <span>EMI Mailer</span>
           <span className="mailer-nav-badge">PREVIEW</span>
         </button>
@@ -81,8 +85,8 @@ const DashboardHeader = ({
         onMouseLeave={() => onUploadHoverChange(false)}
       >
         <label className="btn-secondary">
-          <UploadCloud size={16} color="var(--primary-light)" />
-          <span>Upload CSV locally</span>
+          <UploadCloud size={15} color="var(--primary)" />
+          <span>Upload CSV</span>
           <input
             type="file"
             accept=".csv,text/csv"
@@ -92,19 +96,20 @@ const DashboardHeader = ({
         </label>
         {isUploadHovered && (
           <div className="upload-help">
-            <strong className="upload-help-title">Private session</strong>
-            Uploaded CSVs are processed in this browser session only and are not saved or synced.
+            <strong className="upload-help-title">Private browser session</strong>
+            Uploaded CSVs stay in memory for this session only and are never saved or synced.
           </div>
         )}
       </div>
 
       <button
+        type="button"
         onClick={onThemeToggle}
         aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-        className={`theme-toggle ${showThemeHint ? 'theme-toggle--hinting' : ''}`}
+        className="theme-toggle"
         title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
       >
-        {theme === 'dark' ? <Moon size={18} /> : <Sun size={18} />}
+        {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
       </button>
     </div>
   </header>

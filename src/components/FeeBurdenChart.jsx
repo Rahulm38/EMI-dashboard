@@ -1,4 +1,5 @@
 import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Label } from 'recharts';
+import { Sparkles } from 'lucide-react';
 import { formatCurrency } from '../utils/dataProcessor';
 
 const FeeBurdenChart = ({ data, feeBurdenByBracket }) => {
@@ -64,7 +65,7 @@ const FeeBurdenChart = ({ data, feeBurdenByBracket }) => {
       </div>
 
       <div className="insight-callout">
-        <span className="insight-callout-icon">✨</span>
+        <span className="insight-callout-icon"><Sparkles size={15} /></span>
         <span className="insight-callout-text">{insight}</span>
       </div>
     </div>

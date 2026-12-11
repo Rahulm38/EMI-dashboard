@@ -35,7 +35,6 @@ function App() {
   const [error, setError] = useState(null);
   const [fileName, setFileName] = useState('Demo portfolio');
   const [theme, setTheme] = useState(localStorage.getItem('emi_dashboard_theme') || 'light');
-  const [showThemeHint, setShowThemeHint] = useState(true);
   const [isUploadHovered, setIsUploadHovered] = useState(false);
   const [filters, setFilters] = useState({ startDate: '', endDate: '' });
   const [view, setView] = useState('dashboard');
@@ -44,16 +43,6 @@ function App() {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('emi_dashboard_theme', theme);
   }, [theme]);
-
-  useEffect(() => {
-    if (!showThemeHint) return;
-
-    const timer = window.setTimeout(() => {
-      setShowThemeHint(false);
-    }, 5000);
-
-    return () => window.clearTimeout(timer);
-  }, [showThemeHint]);
 
   const processAndSetData = (csvString) => {
     processCsvData(csvString)
@@ -104,10 +93,12 @@ function App() {
     processAndSetData(generateDemoCsv());
   }, []);
 
-  const filteredLocalMetrics = useMemo(() => {
-    if (!data?.rawData) return null;
+  const rawRows = data?.rawData;
 
-    let filteredData = data.rawData;
+  const filteredLocalMetrics = useMemo(() => {
+    if (!rawRows) return null;
+
+    let filteredData = rawRows;
     if (filters.startDate) {
       const start = new Date(filters.startDate);
       filteredData = filteredData.filter(d => d.date && d.date >= start);
@@ -119,12 +110,12 @@ function App() {
     }
 
     return calculateMetrics(filteredData);
-  }, [data?.rawData, filters.startDate, filters.endDate]);
+  }, [rawRows, filters.startDate, filters.endDate]);
 
   const mailerReport = useMemo(() => {
-    if (!data?.rawData?.length) return null;
+    if (!rawRows?.length) return null;
 
-    const inRangeRows = data.rawData.filter((row) => {
+    const inRangeRows = rawRows.filter((row) => {
       if (!row.date || Number.isNaN(row.date.getTime())) return false;
       const dateKey = row.date.toISOString().slice(0, 10);
       return (!filters.startDate || dateKey >= filters.startDate)
@@ -172,7 +163,7 @@ function App() {
       leadingPlatform: leadingPlatform?.[0] || 'Unknown',
       leadingPlatformShare: leadingPlatform ? leadingPlatform[1] / reportRows.length : 0,
     };
-  }, [data?.rawData, filters.startDate, filters.endDate]);
+  }, [rawRows, filters.startDate, filters.endDate]);
 
   const handleFileUpload = (event) => {
     const file = event.target.files[0];
@@ -246,14 +237,10 @@ function App() {
         mailerReport={mailerReport}
         fileName={fileName}
         theme={theme}
-        showThemeHint={showThemeHint}
         isUploadHovered={isUploadHovered}
         onFileUpload={handleFileUpload}
         onUploadHoverChange={setIsUploadHovered}
-        onThemeToggle={() => {
-          setTheme(t => t === 'dark' ? 'light' : 'dark');
-          setShowThemeHint(false);
-        }}
+        onThemeToggle={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}
       />
 
       {loading && <LoadingState />}
@@ -273,11 +260,11 @@ function App() {
       {!loading && view === 'dashboard' && m && (
         <Suspense fallback={<LoadingState />}>
         <div id="dashboard-content" className="dashboard-content">
-          <div className="pdf-page-section">
+          <div id="overview" className="pdf-page-section section-anchor">
             <div className="dashboard-grid">
-              <div className="col-span-12 glass-card animate-fade-in delay-2 flex-col">
-                <div className="card-header overview-card-header">
-                  <h2 className="card-title overview-card-title">Portfolio Overview</h2>
+              <div className="col-span-12 glass-card flex-col">
+                <div className="overview-card-header">
+                  <h2 className="overview-card-title">Portfolio Overview</h2>
                   <span className="date-pill">
                     {m.summary.dateRange}
                   </span>
@@ -289,7 +276,7 @@ function App() {
             </div>
           </div>
 
-          <SectionDivider icon={<TrendingUp size={16} />} title="Conversion Activity" subtitle="When does demand arrive? Volume, velocity and day-of-week patterns" />
+          <SectionDivider id="activity" icon={<TrendingUp size={15} />} title="Conversion Activity" subtitle="Volume, velocity and day-of-week demand patterns" />
 
           <div className="pdf-page-section">
             <div className="dashboard-grid">
@@ -307,7 +294,7 @@ function App() {
             </div>
           </div>
 
-          <SectionDivider icon={<LayoutGrid size={16} />} title="Segment Landscape" subtitle="Ticket size × EMI footprint × ROI distribution across all bookings" />
+          <SectionDivider id="segments" icon={<LayoutGrid size={15} />} title="Segment Landscape" subtitle="Ticket size × EMI footprint × ROI distribution across bookings" />
 
           <div className="pdf-page-section">
             <div className="dashboard-grid">
@@ -333,7 +320,7 @@ function App() {
             </div>
           </div>
 
-          <SectionDivider icon={<DollarSign size={16} />} title="Revenue & Profitability" subtitle="Yield, fee structure and income concentration across the portfolio" />
+          <SectionDivider id="revenue" icon={<DollarSign size={15} />} title="Revenue & Profitability" subtitle="Yield, fee structure and income concentration across the portfolio" />
 
           <div className="pdf-page-section">
             <div className="dashboard-grid">
@@ -370,7 +357,7 @@ function App() {
             </div>
           </div>
 
-          <SectionDivider icon={<Sliders size={16} />} title="Loan Product Behaviour" subtitle="Ticket distribution, EMI affordability and tenure preference across the book" />
+          <SectionDivider id="product" icon={<Sliders size={15} />} title="Loan Product Behaviour" subtitle="Ticket distribution, EMI affordability and tenure preference" />
 
           <div className="pdf-page-section">
             <div className="dashboard-grid">
@@ -403,7 +390,7 @@ function App() {
             </div>
           </div>
 
-          <SectionDivider icon={<Star size={16} />} title="Customer Quality & Loyalty" subtitle="Who is coming back, how much they bring, and what the top cohort looks like" />
+          <SectionDivider id="loyalty" icon={<Star size={15} />} title="Customer Quality & Loyalty" subtitle="Repeat borrowers, value concentration and largest individual bookings" />
 
           <div className="pdf-page-section">
             <div className="dashboard-grid">

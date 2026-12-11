@@ -1,4 +1,5 @@
 import { useRef, useState, useMemo } from 'react';
+import { Target } from 'lucide-react';
 import { Scatter } from 'react-chartjs-2';
 import { Chart as ChartJS, LinearScale, PointElement, Tooltip, Legend } from 'chart.js';
 import zoomPlugin from 'chartjs-plugin-zoom';
@@ -168,19 +169,7 @@ const ProfitabilityQuadrant = ({ data }) => {
           </p>
         </div>
         {isZoomed && (
-          <button
-            onClick={resetZoom}
-            style={{
-              padding: '6px 14px',
-              backgroundColor: 'var(--primary)',
-              border: 'none',
-              borderRadius: '6px',
-              color: '#fff',
-              cursor: 'pointer',
-              fontSize: '0.825rem',
-              fontWeight: 600,
-            }}
-          >
+          <button type="button" onClick={resetZoom} className="btn-zoom-reset">
             Reset Zoom
           </button>
         )}
@@ -256,7 +245,7 @@ const ProfitabilityQuadrant = ({ data }) => {
 
       {/* Insight */}
       <div className="insight-callout">
-        <span className="insight-callout-icon">🎯</span>
+        <span className="insight-callout-icon"><Target size={15} /></span>
         <span className="insight-callout-text">
           <strong>"Cash Cows" (Top-Right)</strong> make up <strong>{cowVolPct}%</strong> of volume but generate <strong>{cowIncPct}%</strong> of total interest income. The <strong>"Long Tail" (Bottom-Left)</strong> accounts for <strong>{tailVolPct}%</strong> of volume but only contributes <strong>{tailIncPct}%</strong> of income.
         </span>

@@ -1,4 +1,5 @@
 import { BarChart, Bar, XAxis, YAxis, Cell, Tooltip, ResponsiveContainer } from 'recharts';
+import { Sparkles } from 'lucide-react';
 import DOMPurify from 'dompurify';
 
 const COLORS = ['var(--primary)', 'var(--accent-teal)', 'var(--accent-orange)', 'var(--accent-purple)', 'var(--secondary)'];
@@ -46,7 +47,7 @@ const ProcessingFeeAnalysis = ({ feeData, insight }) => {
 
       {insight && (
         <div className="insight-callout">
-          <span className="insight-callout-icon">✨</span>
+          <span className="insight-callout-icon"><Sparkles size={15} /></span>
           <span className="insight-callout-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(insight) }}></span>
         </div>
       )}

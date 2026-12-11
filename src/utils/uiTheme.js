@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 
 export const TENURE_CONFIG = [
-  { label: '6M tenure', value: 6, hex: '#a855f7' },
-  { label: '12M tenure', value: 12, hex: '#10b981' },
-  { label: '24M tenure', value: 24, hex: '#f59e0b' },
-  { label: '36M tenure', value: 36, hex: '#06b6d4' },
-  { label: '48M+ tenure', value: 48, hex: '#6366f1' },
+  { label: '6M tenure', value: 6, hex: '#7c3aed' },
+  { label: '12M tenure', value: 12, hex: '#059669' },
+  { label: '24M tenure', value: 24, hex: '#d97706' },
+  { label: '36M tenure', value: 36, hex: '#0891b2' },
+  { label: '48M+ tenure', value: 48, hex: '#2563eb' },
 ];
 
 export const getTenureCategory = (tenure) => {

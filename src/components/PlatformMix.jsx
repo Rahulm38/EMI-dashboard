@@ -49,7 +49,7 @@ const PlatformMix = ({ data = [], insight }) => {
 
       {insight && (
         <div className="insight-callout">
-          <span className="insight-callout-icon">📱</span>
+          <span className="insight-callout-icon"><Smartphone size={15} /></span>
           <span className="insight-callout-text">{insight}</span>
         </div>
       )}

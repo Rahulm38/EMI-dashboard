@@ -1,4 +1,5 @@
 import { Bar } from 'react-chartjs-2';
+import { ArrowRight, TrendingUp } from 'lucide-react';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, ArcElement, Tooltip as ChartJsTooltip, Legend } from 'chart.js';
 import { BarChart, Bar as RBar, XAxis, YAxis, Tooltip as RTooltip, ResponsiveContainer, LabelList } from 'recharts';
 import { formatCurrency } from '../utils/dataProcessor';
@@ -33,8 +34,8 @@ const RepeatUserAnalytics = ({ metrics }) => {
       {
         label: 'Average EMI (Rs)',
         data: [stats.avgFirstEmi, stats.avgSecondEmi],
-        backgroundColor: ['rgba(99, 102, 241, 0.58)', 'rgba(99, 102, 241, 0.92)'],
-        borderColor: ['#818cf8', '#818cf8'],
+        backgroundColor: ['rgba(37, 99, 235, 0.58)', 'rgba(37, 99, 235, 0.92)'],
+        borderColor: ['#3b82f6', '#3b82f6'],
         borderWidth: 1,
         yAxisID: 'y1',
         borderRadius: 6
@@ -154,7 +155,7 @@ const RepeatUserAnalytics = ({ metrics }) => {
         </div>
         
         <div className="insight-callout" style={{ marginTop: 0, marginBottom: '1rem' }}>
-          <span className="insight-callout-icon">📈</span>
+          <span className="insight-callout-icon"><TrendingUp size={15} /></span>
           <span className="insight-callout-text">
             <strong style={{ color: 'var(--text-primary)' }}>Upsell Dynamics:</strong> Repeat users wait an average of <strong>{stats.avgDaysBetweenPlans} days</strong> before returning. When they do, their ticket size {ticketIncreasePct >= 0 ? 'increases' : 'decreases'} by <strong>{Math.abs(ticketIncreasePct)}%</strong>. This small but mighty cohort of {repeatRate}% drives <strong>{repeatVolumePct}%</strong> of your total volume!
             {stats.crossCardRepeatUsers > 0 ? <> <strong>{stats.crossCardRepeatUsers}</strong> repeat users used a different card.</> : null}
@@ -194,11 +195,10 @@ const RepeatUserAnalytics = ({ metrics }) => {
           </summary>
           <div style={{ padding: '16px', borderTop: '1px solid var(--border-subtle)' }}>
             <div style={{ 
-              fontSize: '0.75rem', fontWeight: 500, color: 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', gap: '6px', 
-              background: 'var(--bg-surface)', padding: '6px 12px', borderRadius: '20px', border: '1px solid var(--border-subtle)',
-              marginBottom: '1rem'
+              fontSize: '0.75rem', fontWeight: 500, color: 'var(--text-tertiary)', display: 'inline-flex', alignItems: 'center', gap: '6px',
+              marginBottom: '0.75rem'
             }}>
-              <span style={{ fontSize: '0.9rem' }}>👉</span> Scroll table horizontally to see more columns
+              <ArrowRight size={13} /> Scroll table horizontally to view all sequence columns
             </div>
             <div className="table-container" style={{ width: '100%', overflowX: 'auto' }}>
               <table className="top-bookings-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>

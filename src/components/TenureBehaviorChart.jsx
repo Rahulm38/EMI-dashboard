@@ -1,3 +1,4 @@
+import { Sparkles } from 'lucide-react';
 import { formatCurrency } from '../utils/dataProcessor';
 import DOMPurify from 'dompurify';
 
@@ -10,17 +11,20 @@ const TENURE_COLORS = {
 };
 
 const TenureBehaviorChart = ({ data, tenureByTicket, insight }) => {
+  const maxRowTotal = tenureByTicket && tenureByTicket.length > 0
+    ? Math.max(...tenureByTicket.map((r) => r.total), 1)
+    : 1;
+
   return (
     <div className="w-full h-full flex-col">
       <h2 className="card-title">Tenure Behavior</h2>
       <p className="card-subtitle">6M and 12M dominate count; longer tenures carry larger tickets.</p>
 
-      {/* Stacked Horizontal Bars by Ticket Size */}
       {tenureByTicket && tenureByTicket.length > 0 && (
         <div className="chart-container">
           <div style={{ display: 'flex' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '30px' }}>
-              <div style={{ transform: 'rotate(-90deg)', whiteSpace: 'nowrap', color: 'var(--text-secondary)', fontSize: '12px', fontWeight: 500 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '28px' }}>
+              <div style={{ transform: 'rotate(-90deg)', whiteSpace: 'nowrap', color: 'var(--text-tertiary)', fontSize: '0.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Ticket Size (₹)
               </div>
             </div>
@@ -32,7 +36,8 @@ const TenureBehaviorChart = ({ data, tenureByTicket, insight }) => {
                     {['6M', '12M', '24M', '36M', '48M'].map((tenure) => {
                       const count = row[tenure] || 0;
                       if (count === 0) return null;
-                      const widthPct = (count / Math.max(...tenureByTicket.map(r => r.total), 1)) * 100;
+                      const widthPct = (count / maxRowTotal) * 100;
+                      const rowSharePct = row.total > 0 ? Math.round((count / row.total) * 100) : 0;
                       return (
                         <div
                           key={tenure}
@@ -40,12 +45,10 @@ const TenureBehaviorChart = ({ data, tenureByTicket, insight }) => {
                           style={{
                             width: `${widthPct}%`,
                             backgroundColor: TENURE_COLORS[tenure],
-                            opacity: 0.85,
-                            boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.1)'
                           }}
-                          title={`${tenure}: ${count} users`}
+                          title={`${row.name} · ${tenure}: ${count} bookings (${rowSharePct}%)`}
                         >
-                          {count > 0 ? count : ''}
+                          {widthPct >= 6 ? count : ''}
                         </div>
                       );
                     })}
@@ -55,23 +58,23 @@ const TenureBehaviorChart = ({ data, tenureByTicket, insight }) => {
               ))}
             </div>
           </div>
-          <div style={{ textAlign: 'center', marginTop: '12px', color: 'var(--text-secondary)', fontSize: '12px', fontWeight: 500, paddingLeft: '80px' }}>
-            Number of Bookings
-          </div>
 
-          {/* Legend */}
-          <div style={{ display: 'flex', gap: '1.25rem', marginTop: '2.5rem', flexWrap: 'wrap' }}>
-            {Object.entries(TENURE_COLORS).map(([label, color]) => (
-              <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <div style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: color }} />
-                <span style={{ fontSize: '0.8rem', color: 'var(--text-tertiary)' }}>{label}</span>
-              </div>
-            ))}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1.25rem', paddingLeft: '104px' }}>
+            <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+              {Object.entries(TENURE_COLORS).map(([label, color]) => (
+                <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <div style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: color }} />
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 500 }}>{label}</span>
+                </div>
+              ))}
+            </div>
+            <span style={{ color: 'var(--text-tertiary)', fontSize: '0.72rem', fontWeight: 500 }}>
+              Bar length = number of bookings
+            </span>
           </div>
         </div>
       )}
 
-      {/* Fallback summary list */}
       {(!tenureByTicket || tenureByTicket.length === 0) && data && (
         <div style={{ marginTop: '1rem' }}>
           {data.map((item) => (
@@ -85,7 +88,7 @@ const TenureBehaviorChart = ({ data, tenureByTicket, insight }) => {
 
       {insight && (
         <div className="insight-callout">
-          <span className="insight-callout-icon">✨</span>
+          <span className="insight-callout-icon"><Sparkles size={15} /></span>
           <span className="insight-callout-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(insight) }}></span>
         </div>
       )}

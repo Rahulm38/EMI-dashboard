@@ -1,4 +1,5 @@
 import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Bar, ComposedChart, Line, Label, LabelList } from 'recharts';
+import { Sparkles } from 'lucide-react';
 import DOMPurify from 'dompurify';
 import { formatCurrency } from '../utils/dataProcessor';
 
@@ -73,7 +74,7 @@ const TemporalTrendsChart = ({ timeData, insight }) => {
 
       {insight && (
         <div className="insight-callout">
-          <span className="insight-callout-icon">✨</span>
+          <span className="insight-callout-icon"><Sparkles size={15} /></span>
           <span className="insight-callout-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(insight) }}></span>
         </div>
       )}
