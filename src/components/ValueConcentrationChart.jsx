@@ -20,47 +20,52 @@ const ValueConcentrationChart = ({ topBookings, totalConverted, insight }) => {
 
   if (!chartData.length) return null;
 
+  const maxCumulativePct = chartData[chartData.length - 1]?.cumulativePct || 0;
+
   return (
     <div style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
-      <h2 className="card-title">Value Concentration</h2>
-      <p className="card-subtitle">Are a small percentage of users driving most of the value?</p>
-      
-      <div style={{ height: 350, minHeight: 350 }}>
+      <div className="card-header">
+        <h2 className="card-title">Value Concentration</h2>
+        <p className="card-subtitle">Top individual bookings and their cumulative share of converted portfolio value</p>
+      </div>
+
+      <div style={{ height: 340, minHeight: 340 }}>
         <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart
-          data={chartData}
-          margin={{ top: 20, right: 30, left: 20, bottom: 80 }}
-        >
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" vertical={false} />
-          <XAxis dataKey="name" stroke="var(--text-tertiary)" tick={{fill: 'var(--text-tertiary)', fontSize: 12}} angle={-45} textAnchor="end">
-            <Label value="Top Users (Ranked)" offset={-5} position="insideBottom" fill="var(--text-secondary)" fontSize={12} dy={30} />
-          </XAxis>
-          <YAxis yAxisId="left" stroke="var(--primary-light)" tick={{fill: 'var(--text-tertiary)', fontSize: 12}} tickFormatter={(val) => {
-            if (val >= 100000) return `${(val/100000).toFixed(1)}L`;
-            if (val >= 1000) return `${(val/1000).toFixed(0)}K`;
-            return val;
-          }}>
-            <Label value="Loan Amount (₹)" angle={-90} position="insideLeft" fill="var(--text-secondary)" fontSize={12} dx={-10} style={{ textAnchor: 'middle' }} />
-          </YAxis>
-          <YAxis yAxisId="right" orientation="right" stroke="var(--accent-purple)" tick={{fill: 'var(--text-tertiary)'}} tickFormatter={(val) => `${val.toFixed(0)}%`}>
-            <Label value="Cumulative Share (%)" angle={90} position="insideRight" fill="var(--text-secondary)" fontSize={12} dx={10} style={{ textAnchor: 'middle' }} />
-          </YAxis>
-          
-          <Tooltip 
-            contentClassName="custom-tooltip"
-            cursor={{ fill: 'var(--bg-hover)' }}
-            formatter={(value, name) => {
-              if (name === 'Cumulative Share') return [`${value.toFixed(1)}%`, name];
-              return [formatCurrency(value), name];
-            }}
-          />
-          
-          <Bar yAxisId="left" dataKey="amount" name="Booking Amount" fill="var(--primary)" radius={[4, 4, 0, 0]} maxBarSize={40} />
-          <Line yAxisId="right" type="monotone" dataKey="cumulativePct" name="Cumulative Share" stroke="var(--accent-purple)" strokeWidth={3} dot={{r: 4}} />
-          
-          <ReferenceLine yAxisId="right" y={80} stroke="var(--accent-orange)" strokeDasharray="3 3" label={{ position: 'insideTopLeft', value: '80% Value Threshold', fill: 'var(--accent-orange)', fontSize: 12 }} />
-        </ComposedChart>
-      </ResponsiveContainer>
+          <ComposedChart
+            data={chartData}
+            margin={{ top: 16, right: 24, left: 16, bottom: 48 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
+            <XAxis dataKey="name" stroke="var(--text-tertiary)" tick={{ fill: 'var(--text-tertiary)', fontSize: 11 }} angle={-35} textAnchor="end" interval={0}>
+              <Label value="Top Bookings (Ranked)" offset={-4} position="insideBottom" fill="var(--text-secondary)" fontSize={11} dy={22} />
+            </XAxis>
+            <YAxis yAxisId="left" stroke="var(--primary-light)" tick={{ fill: 'var(--text-tertiary)', fontSize: 11 }} tickFormatter={(val) => {
+              if (val >= 100000) return `₹${(val / 100000).toFixed(1)}L`;
+              if (val >= 1000) return `₹${(val / 1000).toFixed(0)}K`;
+              return `₹${val}`;
+            }}>
+              <Label value="Loan Amount (₹)" angle={-90} position="insideLeft" fill="var(--text-secondary)" fontSize={11} dx={-8} style={{ textAnchor: 'middle' }} />
+            </YAxis>
+            <YAxis yAxisId="right" orientation="right" stroke="var(--accent-purple)" tick={{ fill: 'var(--text-tertiary)', fontSize: 11 }} tickFormatter={(val) => `${val.toFixed(1)}%`}>
+              <Label value="Cumulative Share (%)" angle={90} position="insideRight" fill="var(--text-secondary)" fontSize={11} dx={8} style={{ textAnchor: 'middle' }} />
+            </YAxis>
+
+            <Tooltip
+              cursor={{ fill: 'var(--chart-cursor-fill)' }}
+              formatter={(value, name) => {
+                if (name === 'Cumulative Share') return [`${value.toFixed(2)}%`, name];
+                return [formatCurrency(value), name];
+              }}
+            />
+
+            <Bar yAxisId="left" dataKey="amount" name="Booking Amount" fill="var(--primary)" radius={[4, 4, 0, 0]} maxBarSize={36} />
+            <Line yAxisId="right" type="monotone" dataKey="cumulativePct" name="Cumulative Share" stroke="var(--accent-purple)" strokeWidth={2.5} dot={{ r: 3.5 }} />
+
+            {maxCumulativePct >= 40 && (
+              <ReferenceLine yAxisId="right" y={80} stroke="var(--accent-orange)" strokeDasharray="3 3" label={{ position: 'insideTopLeft', value: '80% Value Threshold', fill: 'var(--accent-orange)', fontSize: 11 }} />
+            )}
+          </ComposedChart>
+        </ResponsiveContainer>
       </div>
       
       {insight && (

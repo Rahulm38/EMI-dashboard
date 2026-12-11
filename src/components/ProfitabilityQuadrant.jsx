@@ -173,11 +173,11 @@ const ProfitabilityQuadrant = memo(({ data }) => {
   return (
     <div style={{ width: '100%', display: 'flex', flexDirection: 'column', position: 'relative' }}>
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem' }}>
         <div>
           <h2 className="card-title">Interest Income Quadrants</h2>
           <p className="card-subtitle">
-            <strong>Pinch</strong> or <strong>Ctrl + scroll</strong> to zoom · Click and drag to pan · Click a tenure to filter
+            Pinch or Ctrl+scroll to zoom · Drag to pan · Click a tenure pill to filter
           </p>
         </div>
         {isZoomed && (
@@ -192,8 +192,8 @@ const ProfitabilityQuadrant = memo(({ data }) => {
         <Scatter ref={chartRef} data={chartData} options={options} />
       </div>
 
-      {/* Legend - same style as BookingMapChart */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', justifyContent: 'center', marginTop: '1.5rem', alignItems: 'center' }}>
+      {/* Legend - unified with BookingMapChart */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', justifyContent: 'center', marginTop: '1rem', alignItems: 'center' }}>
         {TENURE_CONFIG.map((item) => {
           const isSelected = selectedTenures.includes(item.value);
           const isHovered  = hoveredTenure === item.value;
@@ -213,18 +213,18 @@ const ProfitabilityQuadrant = memo(({ data }) => {
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '0.5rem',
+                  gap: '0.45rem',
                   cursor: 'pointer',
-                  opacity: isSelected ? 1 : 0.4,
-                  transition: 'all 0.2s ease',
-                  padding: '6px 14px',
-                  borderRadius: '20px',
+                  opacity: isSelected ? 1 : 0.45,
+                  transition: 'opacity 0.15s ease, border-color 0.15s ease, background-color 0.15s ease',
+                  padding: '5px 12px',
+                  borderRadius: '999px',
                   border: isSelected ? `1px solid ${item.hex}` : '1px solid var(--border-subtle)',
-                  backgroundColor: isSelected ? `${item.hex}18` : 'transparent',
+                  backgroundColor: isSelected ? `${item.hex}14` : 'transparent',
                 }}
               >
-                <div style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: item.hex }} />
-                <span style={{ fontSize: '0.825rem', fontWeight: isSelected ? 600 : 400, color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
+                <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: item.hex }} />
+                <span style={{ fontSize: '0.78rem', fontWeight: isSelected ? 600 : 400, color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
                   {item.label}
                 </span>
               </div>

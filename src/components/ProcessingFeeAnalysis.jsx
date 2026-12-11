@@ -6,35 +6,37 @@ const COLORS = ['var(--primary)', 'var(--accent-teal)', 'var(--accent-orange)', 
 
 const ProcessingFeeAnalysis = ({ feeData, insight }) => {
   return (
-    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <h2 className="card-title">Processing Fee Analysis</h2>
-      <p className="card-subtitle">Distribution of users across different processing fee brackets.</p>
-      
-      <div style={{ height: '280px', marginTop: '1rem' }}>
+    <div className="w-full h-full flex-col">
+      <div className="card-header">
+        <h2 className="card-title">Processing Fee Analysis</h2>
+        <p className="card-subtitle">Distribution of bookings across processing fee brackets</p>
+      </div>
+
+      <div style={{ height: '300px', minHeight: '300px' }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             layout="vertical"
             data={feeData}
-            margin={{ top: 10, right: 30, left: 20, bottom: 0 }}
+            margin={{ top: 10, right: 56, left: 10, bottom: 8 }}
           >
             <XAxis type="number" hide />
-            <YAxis 
-              dataKey="name" 
-              type="category" 
-              axisLine={false} 
-              tickLine={false} 
+            <YAxis
+              dataKey="name"
+              type="category"
+              axisLine={false}
+              tickLine={false}
               tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
-              width={60}
+              width={64}
             />
             <Tooltip
               cursor={{ fill: 'var(--chart-cursor-fill)' }}
-              formatter={(value) => [`${value} Users`, 'Count']}
+              formatter={(value) => [`${value.toLocaleString('en-IN')} bookings`, 'Count']}
             />
-            <Bar 
-              dataKey="count" 
-              radius={[0, 4, 4, 0]}
+            <Bar
+              dataKey="count"
+              radius={[0, 5, 5, 0]}
               barSize={24}
-              label={{ position: 'right', fill: 'var(--text-primary)', fontSize: 12, fontWeight: 500 }}
+              label={{ position: 'right', fill: 'var(--text-primary)', fontSize: 12, fontWeight: 600 }}
             >
               {feeData.map((entry, index) => (
                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
@@ -45,7 +47,7 @@ const ProcessingFeeAnalysis = ({ feeData, insight }) => {
       </div>
 
       {insight && (
-        <div className="insight-callout">
+        <div className="insight-callout" style={{ marginTop: 'auto' }}>
           <span className="insight-callout-icon"><Sparkles size={15} /></span>
           <span className="insight-callout-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(insight) }}></span>
         </div>

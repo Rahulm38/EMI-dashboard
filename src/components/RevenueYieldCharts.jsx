@@ -53,8 +53,10 @@ const RevenueYieldCharts = ({ tenureData, roiData, summary, roiInsight }) => {
 
   return (
     <div style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
-      <h2 className="card-title revenue-yield-title">Interest Income</h2>
-      <p className="card-subtitle revenue-yield-subtitle">What the book actually earns: comparing capital deployed vs interest returned</p>
+      <div className="card-header">
+        <h2 className="card-title revenue-yield-title">Interest Income</h2>
+        <p className="card-subtitle">What the book actually earns: comparing capital deployed vs interest returned</p>
+      </div>
       <div className="revenue-stat-grid">
         <div className="metric-item revenue-stat-card">
           <span className="metric-label">Total Income (Int+Fee)</span>
@@ -99,7 +101,7 @@ const RevenueYieldCharts = ({ tenureData, roiData, summary, roiInsight }) => {
           <h3 style={{ fontSize: '14px', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>Interest Income by Tenure</h3>
           <div style={{ height: '300px', width: '100%' }}>
             <ResponsiveContainer>
-              <BarChart data={tenureData} margin={{ top: 10, right: 30, left: 30, bottom: 20 }}>
+              <BarChart data={tenureData} margin={{ top: 14, right: 20, left: 16, bottom: 26 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                 <XAxis 
                   dataKey="name" 
@@ -108,7 +110,7 @@ const RevenueYieldCharts = ({ tenureData, roiData, summary, roiInsight }) => {
                   tickLine={false}
                   axisLine={false}
                 >
-                  <Label value="Tenure" offset={-10} position="insideBottom" fill="var(--text-tertiary)" fontSize={11} />
+                  <Label value="Tenure" offset={-14} position="insideBottom" fill="var(--text-tertiary)" fontSize={11} />
                 </XAxis>
                 <YAxis 
                   stroke="var(--text-tertiary)" 
@@ -116,7 +118,7 @@ const RevenueYieldCharts = ({ tenureData, roiData, summary, roiInsight }) => {
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(value) => `${value}%`}
-                  domain={[0, 100]}
+                  domain={[0, (dataMax) => Math.min(100, Math.ceil((dataMax + 10) / 10) * 10)]}
                 >
                   <Label 
                     value="Share (%)" 
@@ -151,7 +153,7 @@ const RevenueYieldCharts = ({ tenureData, roiData, summary, roiInsight }) => {
           <h3 style={{ fontSize: '14px', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>Interest Income by ROI Band</h3>
           <div style={{ height: '300px', width: '100%' }}>
             <ResponsiveContainer>
-              <BarChart data={roiData} margin={{ top: 10, right: 30, left: 30, bottom: 20 }}>
+              <BarChart data={roiData} margin={{ top: 14, right: 20, left: 16, bottom: 26 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                 <XAxis 
                   dataKey="name" 
@@ -160,7 +162,7 @@ const RevenueYieldCharts = ({ tenureData, roiData, summary, roiInsight }) => {
                   tickLine={false}
                   axisLine={false}
                 >
-                  <Label value="ROI Band" offset={-10} position="insideBottom" fill="var(--text-tertiary)" fontSize={11} />
+                  <Label value="ROI Band" offset={-14} position="insideBottom" fill="var(--text-tertiary)" fontSize={11} />
                 </XAxis>
                 <YAxis 
                   stroke="var(--text-tertiary)" 
@@ -168,7 +170,7 @@ const RevenueYieldCharts = ({ tenureData, roiData, summary, roiInsight }) => {
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(value) => `${value}%`}
-                  domain={[0, 100]}
+                  domain={[0, (dataMax) => Math.min(100, Math.ceil((dataMax + 10) / 10) * 10)]}
                 >
                   <Label 
                     value="Share (%)" 

@@ -189,10 +189,10 @@ const BookingMapChart = memo(({ scatterData }) => {
 
   return (
     <div style={{ width: '100%', display: 'flex', flexDirection: 'column', position: 'relative' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem' }}>
         <div>
           <h2 className="card-title">Ticket Size vs Monthly EMI</h2>
-          <p className="card-subtitle">Each dot is a booking. Colored by tenure. Clusters show where customers prefer to land.</p>
+          <p className="card-subtitle">Each dot is a booking colored by tenure · Pinch or Ctrl+scroll to zoom, click pills to filter</p>
         </div>
         {isZoomed && (
           <button type="button" onClick={resetZoom} className="btn-zoom-reset">
@@ -218,14 +218,14 @@ const BookingMapChart = memo(({ scatterData }) => {
         <Scatter ref={chartRef} data={data} options={options} />
       </div>
 
-      <div className="chart-pill-legend" style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', justifyContent: 'center', marginTop: '2rem', alignItems: 'center', position: 'relative' }}>
+      <div className="chart-pill-legend" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', justifyContent: 'center', marginTop: '1rem', alignItems: 'center', position: 'relative' }}>
         {TENURE_CONFIG.map((item) => {
           const color = item.hex;
           const isSelected = selectedTenures.includes(item.value);
           const isHovered = hoveredTenure === item.value;
           return (
-            <div 
-              key={item.value} 
+            <div
+              key={item.value}
               style={{ position: 'relative' }}
               onMouseEnter={() => setHoveredTenure(item.value)}
               onMouseLeave={() => setHoveredTenure(null)}
@@ -239,22 +239,21 @@ const BookingMapChart = memo(({ scatterData }) => {
                     return [...prev, item.value];
                   });
                 }}
-                style={{ 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  gap: '0.5rem',
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
                   cursor: 'pointer',
-                  opacity: isSelected ? 1 : 0.5,
-                  transition: 'all 0.2s ease',
-                  padding: '6px 14px',
-                  borderRadius: '20px',
+                  opacity: isSelected ? 1 : 0.45,
+                  transition: 'opacity 0.15s ease, border-color 0.15s ease, background-color 0.15s ease',
+                  padding: '5px 12px',
+                  borderRadius: '999px',
                   border: isSelected ? `1px solid ${color}` : '1px solid var(--border-subtle)',
-                  backgroundColor: isSelected ? `${color}15` : 'transparent',
-                  boxShadow: isSelected ? `0 0 10px ${color}20` : 'none',
+                  backgroundColor: isSelected ? `${color}14` : 'transparent',
                 }}
               >
-                <div style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: color, boxShadow: isSelected ? `0 0 5px ${color}` : 'none' }} />
-                <span style={{ fontSize: '0.85rem', fontWeight: isSelected ? 500 : 400, color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
+                <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: color }} />
+                <span style={{ fontSize: '0.78rem', fontWeight: isSelected ? 600 : 400, color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
                   {item.label}
                 </span>
               </div>

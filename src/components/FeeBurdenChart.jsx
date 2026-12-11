@@ -30,14 +30,16 @@ const FeeBurdenChart = memo(({ data, feeBurdenByBracket }) => {
 
   return (
     <div className="w-full h-full flex-col">
-      <h2 className="card-title">Processing Fee vs Ticket Size</h2>
-      <p className="card-subtitle">
-        Fee burden (%) as a share of loan principal{data.length > MAX_SVG_POINTS ? ` (showing ${MAX_SVG_POINTS} representative points of ${data.length.toLocaleString('en-IN')})` : ''}.
-      </p>
+      <div className="card-header">
+        <h2 className="card-title">Processing Fee vs Ticket Size</h2>
+        <p className="card-subtitle">
+          Fee burden (%) as a share of loan principal{data.length > MAX_SVG_POINTS ? ` (${MAX_SVG_POINTS} sampled of ${data.length.toLocaleString('en-IN')})` : ''}
+        </p>
+      </div>
 
       <div style={{ height: 300, minHeight: 300 }}>
         <ResponsiveContainer width="100%" height="100%">
-          <ScatterChart margin={{ top: 16, right: 24, left: 16, bottom: 24 }}>
+          <ScatterChart margin={{ top: 16, right: 20, left: 16, bottom: 26 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
             <XAxis
               type="number"
@@ -45,7 +47,7 @@ const FeeBurdenChart = memo(({ data, feeBurdenByBracket }) => {
               name="Ticket Size"
               stroke="var(--chart-axis-line)"
               tick={{ fill: 'var(--chart-axis-tick)' }}
-              label={{ value: 'Ticket Size (₹)', position: 'insideBottom', offset: -5, fill: 'var(--chart-axis-label)', fontSize: 11, dy: 14 }}
+              label={{ value: 'Ticket Size (₹)', position: 'insideBottom', offset: -6, fill: 'var(--chart-axis-label)', fontSize: 11, dy: 14 }}
               tickFormatter={(val) => {
                 if (val >= 100000) return `${(val / 100000).toFixed(1)}L`;
                 if (val >= 1000) return `${(val / 1000).toFixed(0)}K`;
@@ -65,7 +67,6 @@ const FeeBurdenChart = memo(({ data, feeBurdenByBracket }) => {
 
             <Tooltip
               cursor={{ strokeDasharray: '3 3' }}
-              contentClassName="custom-tooltip"
               formatter={(value, name) => {
                 if (name === 'Ticket Size') return formatCurrency(value);
                 if (name === 'Fee Burden') return `${value.toFixed(2)}%`;
@@ -78,7 +79,7 @@ const FeeBurdenChart = memo(({ data, feeBurdenByBracket }) => {
         </ResponsiveContainer>
       </div>
 
-      <div className="insight-callout">
+      <div className="insight-callout" style={{ marginTop: 'auto' }}>
         <span className="insight-callout-icon"><Sparkles size={15} /></span>
         <span className="insight-callout-text">{insight}</span>
       </div>

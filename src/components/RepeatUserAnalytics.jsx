@@ -115,10 +115,12 @@ const RepeatUserAnalytics = ({ metrics }) => {
   return (
     <>
       <div className="col-span-12 glass-card animate-fade-in delay-2 flex-col">
-        <h2 className="card-title">Repeat & Cross-Sell Behaviour</h2>
-        <p className="card-subtitle">All identifiers in the demo dataset are synthetic and generated for analytics examples.</p>
+        <div className="card-header">
+          <h2 className="card-title">Repeat &amp; Cross-Sell Behaviour</h2>
+          <p className="card-subtitle">Repeat conversion rate, cross-card adoption, return cadence and 1st-to-2nd plan upsell</p>
+        </div>
 
-        <div className="metric-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', marginTop: '1.5rem', marginBottom: '1.5rem' }}>
+        <div className="metric-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', marginBottom: '1.25rem' }}>
           <div className="metric-item">
             <span className="metric-label">Repeat Rate</span>
             <span className="metric-value text-blue">{repeatRate}%</span>
@@ -165,22 +167,28 @@ const RepeatUserAnalytics = ({ metrics }) => {
       </div>
 
       <div className="col-span-6 glass-card animate-fade-in delay-3 flex-col">
-        <h3 className="card-title" style={{ fontSize: '1rem', marginBottom: '1rem', textAlign: 'center' }}>Behavioral Shift (1st vs 2nd Plan)</h3>
+        <div className="card-header">
+          <h3 className="card-title">Behavioral Shift (1st vs 2nd Plan)</h3>
+          <p className="card-subtitle">Average ticket size and monthly EMI progression</p>
+        </div>
         <div style={{ height: '300px', width: '100%' }}>
           <Bar data={barChartData} options={barOptions} />
         </div>
       </div>
 
       <div className="col-span-6 glass-card animate-fade-in delay-3 flex-col">
-        <h3 className="card-title" style={{ fontSize: '1rem', marginBottom: '1rem', textAlign: 'center' }}>Portfolio Value by Cohort</h3>
+        <div className="card-header">
+          <h3 className="card-title">Portfolio Value by Cohort</h3>
+          <p className="card-subtitle">Total converted value from single-plan vs repeat borrowers</p>
+        </div>
         <div style={{ height: '300px', width: '100%' }}>
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={portfolioData} layout="vertical" margin={{ top: 20, right: 90, left: 20, bottom: 20 }}>
+            <BarChart data={portfolioData} layout="vertical" margin={{ top: 20, right: 86, left: 12, bottom: 20 }}>
               <XAxis type="number" hide />
-              <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: 'var(--text-secondary)', fontSize: 12 }} width={120} />
-              <RTooltip cursor={{fill: 'var(--chart-cursor-fill)'}} contentStyle={{ backgroundColor: 'var(--chart-tooltip-bg)', color: 'var(--chart-tooltip-body)', borderColor: 'var(--chart-tooltip-border)', borderRadius: 'var(--radius-md)' }} formatter={(val) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(val)} />
-              <RBar dataKey="volume" radius={[0, 4, 4, 0]} barSize={40}>
-                <LabelList dataKey="volume" position="right" formatter={(val) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(val)} fill="var(--text-primary)" fontSize={12} />
+              <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: 'var(--text-secondary)', fontSize: 12 }} width={128} />
+              <RTooltip cursor={{ fill: 'var(--chart-cursor-fill)' }} contentStyle={{ backgroundColor: 'var(--chart-tooltip-bg)', color: 'var(--chart-tooltip-body)', borderColor: 'var(--chart-tooltip-border)', borderRadius: 'var(--radius-md)' }} formatter={(val) => formatCurrency(val)} />
+              <RBar dataKey="volume" radius={[0, 6, 6, 0]} barSize={38}>
+                <LabelList dataKey="volume" position="right" formatter={(val) => formatCurrency(val)} fill="var(--text-primary)" fontSize={12} fontWeight={600} />
               </RBar>
             </BarChart>
           </ResponsiveContainer>
@@ -188,19 +196,18 @@ const RepeatUserAnalytics = ({ metrics }) => {
       </div>
 
       <div className="col-span-12 animate-fade-in delay-3 flex-col">
-
-        <details style={{ background: 'var(--bg-elevated)', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-          <summary style={{ padding: '12px 16px', fontWeight: 600, cursor: 'pointer', color: 'var(--text-primary)', outline: 'none' }}>
+        <details style={{ background: 'var(--bg-surface)', borderRadius: 'var(--radius-card)', border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-sm)' }}>
+          <summary style={{ padding: '14px 18px', fontWeight: 600, cursor: 'pointer', color: 'var(--text-primary)', outline: 'none' }}>
             Show detailed user-level pattern table
           </summary>
           <div style={{ padding: '16px', borderTop: '1px solid var(--border-subtle)' }}>
-            <div style={{ 
+            <div style={{
               fontSize: '0.75rem', fontWeight: 500, color: 'var(--text-tertiary)', display: 'inline-flex', alignItems: 'center', gap: '6px',
               marginBottom: '0.75rem'
             }}>
               <ArrowRight size={13} /> Scroll table horizontally to view all sequence columns
             </div>
-            <div className="table-container" style={{ width: '100%', overflowX: 'auto' }}>
+            <div className="table-scroll-wrap">
               <table className="top-bookings-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead>
                   <tr>
