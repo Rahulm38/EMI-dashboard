@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Calendar, RotateCcw } from 'lucide-react';
 
 const PLATFORMS = ['ALL', 'Android', 'iOS'];
@@ -7,6 +8,36 @@ const shiftDate = (dateStr, days) => {
   const d = new Date(`${dateStr}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - days);
   return d.toISOString().slice(0, 10);
+};
+
+const ScrollProgressLine = () => {
+  const [pct, setPct] = useState(0);
+
+  useEffect(() => {
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - window.innerHeight;
+        setPct(max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0);
+      });
+    };
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  return (
+    <div className="scroll-progress-track" aria-hidden="true">
+      <div className="scroll-progress-bar" style={{ width: `${pct}%` }} />
+    </div>
+  );
 };
 
 const TopFilterBar = ({
@@ -51,7 +82,7 @@ const TopFilterBar = ({
   };
 
   return (
-    <header className="workspace-topbar">
+    <header className="workspace-topbar workspace-topbar--sticky">
       <div className="workspace-topbar-title">
         <h1>{title}</h1>
         <p>{description}</p>
@@ -132,6 +163,8 @@ const TopFilterBar = ({
           )}
         </div>
       )}
+
+      {showSlicers && <ScrollProgressLine />}
     </header>
   );
 };

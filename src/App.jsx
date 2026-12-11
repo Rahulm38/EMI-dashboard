@@ -1,11 +1,10 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { FlaskConical } from 'lucide-react';
+import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { processCsvData, calculateMetrics, sanitizeCsvForStorage } from './utils/dataProcessor';
 import { generateDemoCsv } from './utils/demoData';
 import AppSidebar from './components/AppSidebar';
-import { WORKSPACE_TABS } from './utils/workspaces';
 import TopFilterBar from './components/TopFilterBar';
 import MailerPage from './components/MailerPage';
+import { WORKSPACE_TABS } from './utils/workspaces';
 import { EmptyDatabaseState, ErrorState, LoadingState, NoMatchingRecordsState } from './components/DashboardStates';
 
 const SummaryCards = lazy(() => import('./components/SummaryCards'));
@@ -44,6 +43,145 @@ const EXPORT_COLUMNS = [
   'timestamp',
 ];
 
+const EditorialHeading = ({ index, title, subtitle }) => (
+  <div className="editorial-section-head">
+    <span className="editorial-section-index">{index}</span>
+    <div>
+      <h2 className="editorial-section-title">{title}</h2>
+      <p className="editorial-section-sub">{subtitle}</p>
+    </div>
+  </div>
+);
+
+const DashboardCanvas = memo(({ m, filteredRows }) => (
+  <Suspense fallback={<LoadingState />}>
+    <div className="workspace-stack">
+      <section id="overview" className="story-section section-anchor">
+        <div className="dashboard-grid">
+          <div className="col-span-12 glass-card flex-col">
+            <div className="overview-card-header">
+              <h2 className="overview-card-title">Portfolio Overview</h2>
+              <span className="date-pill">{m.summary.dateRange}</span>
+            </div>
+            <SummaryCards metrics={m.summary} dailySeries={m.timeData?.daily} />
+          </div>
+        </div>
+      </section>
+
+      <section id="activity" className="story-section section-anchor">
+        <EditorialHeading index="02" title="Activity & Timing" subtitle="Demand velocity, weekly cadence and peak conversion hours" />
+        <div className="dashboard-grid">
+          <div className="col-span-12 glass-card flex-col">
+            <TemporalTrendsChart timeData={m.timeData} insight={m.insights.biggestDay} />
+          </div>
+        </div>
+        <div className="dashboard-grid">
+          <div className="col-span-12 glass-card flex-col">
+            <MarketingHeatmap data={m.heatmapData} />
+          </div>
+        </div>
+      </section>
+
+      <section id="segments" className="story-section section-anchor">
+        <EditorialHeading index="03" title="Segments & Pricing" subtitle="Ticket size, monthly EMI affordability clusters and ROI distribution" />
+        <div className="dashboard-grid">
+          <div className="col-span-12 glass-card flex-col">
+            <BookingMapChart scatterData={m.scatterData} />
+          </div>
+        </div>
+        <div className="dashboard-grid">
+          <div className="col-span-12 glass-card flex-col">
+            <SegmentMatrix matrix={m.matrix} ticketKeys={m.ticketKeys} emiKeys={m.emiKeys} />
+          </div>
+        </div>
+        <div className="dashboard-grid">
+          <div className="col-span-12 glass-card flex-col">
+            <RoiMatrix matrix={m.roiMatrix} ticketKeys={m.ticketKeys} roiKeys={m.roiKeys} />
+          </div>
+        </div>
+      </section>
+
+      <section id="revenue" className="story-section section-anchor">
+        <EditorialHeading index="04" title="Revenue & Fees" subtitle="Yield by tenure and ROI, profitability quadrants, fee economics and OS mix" />
+        <div className="dashboard-grid">
+          <div className="col-span-12 glass-card flex-col">
+            <RevenueYieldCharts tenureData={m.revenueByTenureData} roiData={m.revenueByRoiData} summary={m.summary} roiInsight={m.insights.roi} />
+          </div>
+        </div>
+        <div className="dashboard-grid">
+          <div className="col-span-12 glass-card flex-col">
+            <ProfitabilityQuadrant data={m.quadrantData} />
+          </div>
+        </div>
+        <div className="dashboard-grid">
+          <div className="col-span-6 glass-card flex-col">
+            <ProcessingFeeAnalysis feeData={m.feeData} insight={m.insights.fee} />
+          </div>
+          <div className="col-span-6 glass-card flex-col">
+            <FeeBurdenChart data={m.quadrantData} feeBurdenByBracket={m.feeBurdenData} />
+          </div>
+        </div>
+        <div className="dashboard-grid">
+          <div className="col-span-12 glass-card flex-col">
+            <PlatformMix data={m.platformData} insight={m.insights.platform} />
+          </div>
+        </div>
+      </section>
+
+      <section id="loyalty" className="story-section section-anchor">
+        <EditorialHeading index="05" title="Product & Loyalty" subtitle="Loan averages, tenure mix, value concentration, repeat cohorts and top bookings" />
+        <div className="dashboard-grid">
+          <div className="col-span-12 glass-card flex-col">
+            <div className="card-header">
+              <h2 className="card-title">Loan Averages</h2>
+              <p className="card-subtitle">Typical ticket and monthly EMI across the converted portfolio</p>
+            </div>
+            <UserAveragesCard metrics={m.summary} />
+          </div>
+        </div>
+        <div className="dashboard-grid">
+          <div className="col-span-6 glass-card flex-col">
+            <BookingSizeChart data={m.ticketData} insight={m.insights.ticket} />
+          </div>
+          <div className="col-span-6 glass-card flex-col">
+            <EmiComfortChart data={m.emiData} insight={m.insights.emi} />
+          </div>
+        </div>
+        <div className="dashboard-grid">
+          <div className="col-span-12 glass-card flex-col">
+            <TenureBehaviorChart data={m.tenureData} tenureByTicket={m.tenureByTicket} insight={m.insights.tenure} />
+          </div>
+        </div>
+        <div className="dashboard-grid">
+          <div className="col-span-12 glass-card flex-col">
+            <ValueConcentrationChart topBookings={m.topBookings} totalConverted={m.summary.totalConverted} insight={m.insights.concentration} />
+          </div>
+        </div>
+        <div className="dashboard-grid">
+          <RepeatUserAnalytics metrics={m.summary} />
+        </div>
+        <div className="dashboard-grid">
+          <div className="col-span-12 glass-card flex-col">
+            <TopBookingsTable topBookings={m.topBookingsDetailed} />
+          </div>
+        </div>
+      </section>
+
+      <section id="simulator" className="story-section section-anchor">
+        <EditorialHeading index="06" title="Pricing Lab" subtitle="Interactive what-if simulator for ROI, processing fees and conversion volume" />
+        <div className="dashboard-grid">
+          <div className="col-span-12 glass-card flex-col">
+            <WhatIfSimulator rows={filteredRows} />
+          </div>
+        </div>
+        <KeyTakeaways takeaways={m.keyTakeaways} />
+      </section>
+    </div>
+  </Suspense>
+));
+
+DashboardCanvas.displayName = 'DashboardCanvas';
+
 function App() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -51,7 +189,8 @@ function App() {
   const [fileName, setFileName] = useState('Synthetic demo portfolio');
   const [isDemoData, setIsDemoData] = useState(true);
   const [filters, setFilters] = useState({ startDate: '', endDate: '', platform: 'ALL' });
-  const [activeTab, setActiveTab] = useState('overview');
+  const [view, setView] = useState('dashboard');
+  const [activeSection, setActiveSection] = useState('overview');
 
   const processAndSetData = (csvString) => {
     processCsvData(csvString)
@@ -99,6 +238,54 @@ function App() {
     }
     processAndSetData(generateDemoCsv());
   }, []);
+
+  // Automatically highlight the active section in the left sidebar as the user scrolls
+  useEffect(() => {
+    if (view !== 'dashboard' || loading || !data || typeof IntersectionObserver === 'undefined') {
+      return undefined;
+    }
+
+    const sectionIds = WORKSPACE_TABS.map((t) => t.id);
+    const elements = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
+    if (!elements.length) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target?.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-14% 0px -65% 0px', threshold: 0 }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [view, loading, data]);
+
+  const handleSelectTab = useCallback((tabId) => {
+    if (tabId === 'mailer') {
+      setView('mailer');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    setActiveSection(tabId);
+    if (view !== 'dashboard') {
+      setView('dashboard');
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          const target = document.getElementById(tabId);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    } else {
+      const target = document.getElementById(tabId);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [view]);
 
   const rawRows = data?.rawData;
 
@@ -258,15 +445,15 @@ function App() {
   };
 
   const m = filteredLocalMetrics || data?.metrics;
-  const activeTabMeta = activeTab === 'mailer'
+  const activeTabMeta = view === 'mailer'
     ? { label: 'EMI Mailer', description: 'Daily executive email digest preview · next-day delivery' }
-    : WORKSPACE_TABS.find((t) => t.id === activeTab) || WORKSPACE_TABS[0];
+    : WORKSPACE_TABS.find((t) => t.id === activeSection) || WORKSPACE_TABS[0];
 
   return (
     <div className="app-shell">
       <AppSidebar
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        activeTab={view === 'mailer' ? 'mailer' : activeSection}
+        onSelectTab={handleSelectTab}
         isDemoData={isDemoData}
         fileName={fileName}
         onFileUpload={handleFileUpload}
@@ -278,7 +465,7 @@ function App() {
         <TopFilterBar
           title={activeTabMeta.label}
           description={activeTabMeta.description}
-          showSlicers={!loading && activeTab !== 'mailer' && Boolean(data)}
+          showSlicers={!loading && view === 'dashboard' && Boolean(data)}
           data={data}
           filters={filters}
           setFilters={setFilters}
@@ -286,174 +473,20 @@ function App() {
           totalCount={rawRows?.length || 0}
         />
 
-        {!loading && isDemoData && data && activeTab !== 'mailer' && (
-          <div className="demo-banner" role="status">
-            <FlaskConical size={14} className="demo-banner-icon" />
-            <span>
-              <strong>Synthetic demo portfolio</strong> — all bookings, user IDs, and figures are simulated. Use <strong>Upload CSV</strong> in the sidebar to analyze your own file locally.
-            </span>
-          </div>
-        )}
-
         <main className="workspace-canvas">
           {loading && <LoadingState />}
           {error && <ErrorState error={error} />}
           {!loading && !data && !error && <EmptyDatabaseState />}
 
-          {!loading && data && activeTab === 'mailer' && (
+          {!loading && data && view === 'mailer' && (
             <MailerPage report={mailerReport} fileName={fileName} />
           )}
 
-          {!loading && data && activeTab !== 'mailer' && !m && <NoMatchingRecordsState />}
-
-          {!loading && data && activeTab !== 'mailer' && m && (
-            <Suspense fallback={<LoadingState />}>
-              <div className="workspace-stack">
-                {activeTab === 'overview' && (
-                  <>
-                    <div className="dashboard-grid">
-                      <div className="col-span-12 glass-card flex-col">
-                        <div className="overview-card-header">
-                          <h2 className="overview-card-title">Portfolio Overview</h2>
-                          <span className="date-pill">{m.summary.dateRange}</span>
-                        </div>
-                        <SummaryCards metrics={m.summary} />
-                      </div>
-                    </div>
-
-                    <div className="dashboard-grid">
-                      <div className="col-span-12 glass-card flex-col">
-                        <TemporalTrendsChart timeData={m.timeData} insight={m.insights.biggestDay} />
-                      </div>
-                    </div>
-
-                    <div className="dashboard-grid">
-                      <div className="col-span-12 glass-card flex-col">
-                        <PlatformMix data={m.platformData} insight={m.insights.platform} />
-                      </div>
-                    </div>
-
-                    <KeyTakeaways takeaways={m.keyTakeaways} />
-                  </>
-                )}
-
-                {activeTab === 'activity' && (
-                  <>
-                    <div className="dashboard-grid">
-                      <div className="col-span-12 glass-card flex-col">
-                        <TemporalTrendsChart timeData={m.timeData} insight={m.insights.biggestDay} />
-                      </div>
-                    </div>
-
-                    <div className="dashboard-grid">
-                      <div className="col-span-12 glass-card flex-col">
-                        <MarketingHeatmap data={m.heatmapData} />
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                {activeTab === 'segments' && (
-                  <>
-                    <div className="dashboard-grid">
-                      <div className="col-span-12 glass-card flex-col">
-                        <BookingMapChart scatterData={m.scatterData} />
-                      </div>
-                    </div>
-
-                    <div className="dashboard-grid">
-                      <div className="col-span-12 glass-card flex-col">
-                        <SegmentMatrix matrix={m.matrix} ticketKeys={m.ticketKeys} emiKeys={m.emiKeys} />
-                      </div>
-                    </div>
-
-                    <div className="dashboard-grid">
-                      <div className="col-span-12 glass-card flex-col">
-                        <RoiMatrix matrix={m.roiMatrix} ticketKeys={m.ticketKeys} roiKeys={m.roiKeys} />
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                {activeTab === 'revenue' && (
-                  <>
-                    <div className="dashboard-grid">
-                      <div className="col-span-12 glass-card flex-col">
-                        <RevenueYieldCharts tenureData={m.revenueByTenureData} roiData={m.revenueByRoiData} summary={m.summary} roiInsight={m.insights.roi} />
-                      </div>
-                    </div>
-
-                    <div className="dashboard-grid">
-                      <div className="col-span-12 glass-card flex-col">
-                        <ProfitabilityQuadrant data={m.quadrantData} />
-                      </div>
-                    </div>
-
-                    <div className="dashboard-grid">
-                      <div className="col-span-6 glass-card flex-col">
-                        <ProcessingFeeAnalysis feeData={m.feeData} insight={m.insights.fee} />
-                      </div>
-                      <div className="col-span-6 glass-card flex-col">
-                        <FeeBurdenChart data={m.quadrantData} feeBurdenByBracket={m.feeBurdenData} />
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                {activeTab === 'loyalty' && (
-                  <>
-                    <div className="dashboard-grid">
-                      <div className="col-span-12 glass-card flex-col">
-                        <div className="card-header">
-                          <h2 className="card-title">Loan Averages</h2>
-                          <p className="card-subtitle">Typical ticket and monthly EMI across the converted portfolio</p>
-                        </div>
-                        <UserAveragesCard metrics={m.summary} />
-                      </div>
-                    </div>
-
-                    <div className="dashboard-grid">
-                      <div className="col-span-6 glass-card flex-col">
-                        <BookingSizeChart data={m.ticketData} insight={m.insights.ticket} />
-                      </div>
-                      <div className="col-span-6 glass-card flex-col">
-                        <EmiComfortChart data={m.emiData} insight={m.insights.emi} />
-                      </div>
-                    </div>
-
-                    <div className="dashboard-grid">
-                      <div className="col-span-12 glass-card flex-col">
-                        <TenureBehaviorChart data={m.tenureData} tenureByTicket={m.tenureByTicket} insight={m.insights.tenure} />
-                      </div>
-                    </div>
-
-                    <div className="dashboard-grid">
-                      <div className="col-span-12 glass-card flex-col">
-                        <ValueConcentrationChart topBookings={m.topBookings} totalConverted={m.summary.totalConverted} insight={m.insights.concentration} />
-                      </div>
-                    </div>
-
-                    <div className="dashboard-grid">
-                      <RepeatUserAnalytics metrics={m.summary} />
-                    </div>
-
-                    <div className="dashboard-grid">
-                      <div className="col-span-12 glass-card flex-col">
-                        <TopBookingsTable topBookings={m.topBookingsDetailed} />
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                {activeTab === 'simulator' && (
-                  <div className="dashboard-grid">
-                    <div className="col-span-12 glass-card flex-col">
-                      <WhatIfSimulator rows={filteredRows} />
-                    </div>
-                  </div>
-                )}
-              </div>
-            </Suspense>
+          {!loading && data && (
+            <div className={view === 'dashboard' ? '' : 'view-hidden'}>
+              {!m && <NoMatchingRecordsState />}
+              {m && <DashboardCanvas m={m} filteredRows={filteredRows} />}
+            </div>
           )}
         </main>
 
