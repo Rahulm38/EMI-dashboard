@@ -2,10 +2,8 @@ import { useEffect, useState } from 'react';
 import {
   BarChart3,
   Download,
-  FlaskConical,
   Mail,
   Moon,
-  ShieldCheck,
   Sun,
   UploadCloud,
 } from 'lucide-react';
@@ -54,27 +52,24 @@ const AppSidebar = ({
     <div className="sidebar-top">
       <div className="sidebar-brand">
         <div className="header-brand-mark" aria-hidden="true">
-          <BarChart3 size={18} strokeWidth={2.3} />
+          <BarChart3 size={16} strokeWidth={2.2} />
         </div>
-        <div className="sidebar-brand-copy">
-          <span className="sidebar-brand-name">EMI Studio</span>
-          <span className="sidebar-brand-sub">Portfolio Analytics</span>
-        </div>
+        <span className="sidebar-brand-name">EMI Studio</span>
       </div>
 
       <div
         className={`sidebar-source-badge ${isDemoData ? 'sidebar-source-badge--demo' : 'sidebar-source-badge--custom'}`}
         title={isDemoData ? 'Simulated demo dataset' : fileName}
       >
-        {isDemoData ? <FlaskConical size={13} /> : <ShieldCheck size={13} />}
-        <span>{isDemoData ? 'Demo Data · Synthetic' : `Local · ${fileName}`}</span>
+        <span className="sidebar-source-dot" aria-hidden="true" />
+        <span>{isDemoData ? 'Synthetic dataset' : fileName}</span>
       </div>
     </div>
 
     <div className="sidebar-nav-section">
       <span className="sidebar-section-label">Analytics</span>
       <nav className="sidebar-nav" aria-label="Analytics workspaces">
-        {WORKSPACE_TABS.map((tab, idx) => {
+        {WORKSPACE_TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           return (
@@ -85,9 +80,8 @@ const AppSidebar = ({
               aria-current={isActive ? 'page' : undefined}
               onClick={() => onSelectTab(tab.id)}
             >
-              <Icon size={16} />
+              <Icon size={15} />
               <span>{tab.label}</span>
-              <span className="sidebar-nav-idx">{String(idx + 1).padStart(2, '0')}</span>
             </button>
           );
         })}
@@ -103,13 +97,12 @@ const AppSidebar = ({
           aria-current={activeTab === 'mailer' ? 'page' : undefined}
           onClick={() => onSelectTab('mailer')}
         >
-          <Mail size={16} />
+          <Mail size={15} />
           <span>EMI Mailer</span>
-          <span className="mailer-nav-badge" style={{ marginLeft: 'auto' }}>PREVIEW</span>
         </button>
 
         <label className="sidebar-nav-item sidebar-upload-item">
-          <UploadCloud size={16} />
+          <UploadCloud size={15} />
           <span>Upload CSV</span>
           <input
             type="file"
@@ -125,8 +118,8 @@ const AppSidebar = ({
             className="sidebar-nav-item"
             onClick={onExportCsv}
           >
-            <Download size={16} />
-            <span>Export Filtered CSV</span>
+            <Download size={15} />
+            <span>Export CSV</span>
           </button>
         )}
       </div>

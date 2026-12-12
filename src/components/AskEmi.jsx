@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pin, Plus, Sparkles, X } from 'lucide-react';
+import { MessageSquare, Pin, Plus, X } from 'lucide-react';
 import '../emi/chat.css';
 import '../emi/ui/chart-actions.css';
 import './EmiInsights.css';
@@ -130,7 +130,7 @@ export default function AskEmi({ dataset, journey, filters }) {
         if (dialog.current.open) dialog.current.close();
         else open();
       }}>
-        <Sparkles size={16} aria-hidden="true" />
+        <MessageSquare size={15} aria-hidden="true" />
         <span>Ask EMI</span>
         <kbd className="emi-ask-kbd" aria-hidden="true">⌘K</kbd>
       </button>
@@ -142,9 +142,9 @@ export default function AskEmi({ dataset, journey, filters }) {
             <h2 id="emi-assistant-title">Ask EMI</h2>
             <p>{scopeLabel}</p>
           </div>
-          <button type="button" aria-label="New conversation" title="New conversation" onClick={() => chat.current?.reset()}><Plus size={16} /></button>
-          <button type="button" aria-label={pinned ? 'Unpin assistant' : 'Pin assistant beside dashboard'} aria-pressed={pinned} title={pinned ? 'Unpin assistant' : 'Pin assistant beside dashboard'} onClick={changeMode}><Pin size={15} /></button>
-          <form method="dialog"><button type="submit" aria-label="Close Ask EMI" title="Close"><X size={17} /></button></form>
+          <button type="button" aria-label="New conversation" title="New conversation" onClick={() => chat.current?.reset()}><Plus size={15} /></button>
+          <button type="button" aria-label={pinned ? 'Unpin assistant' : 'Pin assistant beside dashboard'} aria-pressed={pinned} title={pinned ? 'Unpin assistant' : 'Pin assistant beside dashboard'} onClick={changeMode}><Pin size={14} /></button>
+          <form method="dialog"><button type="submit" aria-label="Close Ask EMI" title="Close"><X size={16} /></button></form>
         </header>
         <div className="emi-assistant-source">
           {providers.length > 0 && (
@@ -166,7 +166,7 @@ export default function AskEmi({ dataset, journey, filters }) {
           )}
           <span role="status" className="emi-assistant-status">
             <span className={`emi-status-dot ${provider ? 'is-ai' : ''}`} aria-hidden="true" />
-            {checking ? 'Checking for local AI…' : provider ? 'AI planning active' : 'Built-in question library · Instant'}
+            {checking ? 'Checking local AI...' : provider ? 'AI planning' : 'Question library'}
           </span>
         </div>
         <div ref={host} className="emi-assistant-host" />

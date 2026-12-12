@@ -147,7 +147,7 @@ export function bookingAnalysis(dataset, plan, opts = {}) {
   out.suggestions = ['Show booked amount by platform', 'Compare bookings with the preceding period', 'Show a weekday and hour booking heatmap', 'Show the median and p90 booking amount'];
   if (coverage.state === 'unavailable') {
     out.title = 'Booking data unavailable for this window';
-    out.summary = coverage.sourceTo && win.from > coverage.sourceTo ? `Bookings export ends ${shortDate(coverage.sourceTo)} — amounts after that need a newer export.` : coverage.detail;
+    out.summary = coverage.sourceTo && win.from > coverage.sourceTo ? `Bookings export ends ${shortDate(coverage.sourceTo)}; amounts after that need a newer export.` : coverage.detail;
     return out;
   }
   const rows = selectBookingRows(scoped, coverage.availableFrom, coverage.availableTo);

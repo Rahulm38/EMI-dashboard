@@ -1,12 +1,11 @@
 import { memo, useMemo } from 'react';
-import { IndianRupee, Receipt, TrendingUp, Users } from 'lucide-react';
 import { formatCurrency } from '../utils/dataProcessor';
 
 const Sparkline = ({ values = [], color, id }) => {
   const pathData = useMemo(() => {
     if (!values || values.length < 2) return null;
     const width = 120;
-    const height = 28;
+    const height = 26;
     const min = Math.min(...values);
     const max = Math.max(...values);
     const span = max - min || 1;
@@ -28,18 +27,18 @@ const Sparkline = ({ values = [], color, id }) => {
   return (
     <svg
       className="kpi-sparkline"
-      viewBox="0 0 120 28"
+      viewBox="0 0 120 26"
       preserveAspectRatio="none"
       aria-hidden="true"
     >
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity="0.28" />
+          <stop offset="0%" stopColor={color} stopOpacity="0.16" />
           <stop offset="100%" stopColor={color} stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={pathData.area} fill={`url(#${id})`} />
-      <path d={pathData.line} fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={pathData.line} fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 };
@@ -86,7 +85,7 @@ const SummaryCards = memo(({ metrics, dailySeries = [] }) => {
     const isUp = delta >= 0;
     return (
       <span className={`kpi-delta-badge ${isUp ? 'kpi-delta-badge--up' : 'kpi-delta-badge--down'}`}>
-        {isUp ? '▲' : '▼'} {Math.abs(delta).toFixed(1)}% 7d
+        {isUp ? '+' : '-'}{Math.abs(delta).toFixed(1)}% 7d
       </span>
     );
   };
@@ -94,55 +93,39 @@ const SummaryCards = memo(({ metrics, dailySeries = [] }) => {
   return (
     <div className="overview-summary">
       <div className="overview-kpi-grid">
-        <div className="metric-item overview-kpi-tile overview-kpi-tile--primary">
+        <div className="metric-item overview-kpi-tile">
           <div className="kpi-tile-top">
             <span className="metric-label">Bookings</span>
-            <span className="kpi-icon-well kpi-icon-well--primary" aria-hidden="true">
-              <Receipt size={15} />
-            </span>
-          </div>
-          <div className="kpi-value-row">
-            <span className="metric-value">{metrics.totalBookings.toLocaleString('en-IN')}</span>
             {renderDelta(bookingDelta)}
           </div>
+          <span className="metric-value">{metrics.totalBookings.toLocaleString('en-IN')}</span>
           <Sparkline values={bookingSpark} color="var(--primary)" id="spark-bookings" />
           <span className="metric-sub">{bookingsPerUser} plans per user</span>
         </div>
 
-        <div className="metric-item overview-kpi-tile overview-kpi-tile--purple">
+        <div className="metric-item overview-kpi-tile">
           <div className="kpi-tile-top">
             <span className="metric-label">Unique Users</span>
-            <span className="kpi-icon-well kpi-icon-well--purple" aria-hidden="true">
-              <Users size={15} />
-            </span>
           </div>
           <span className="metric-value">{metrics.uniqueUsers.toLocaleString('en-IN')}</span>
           <span className="metric-sub">Active converted borrowers</span>
         </div>
 
-        <div className="metric-item overview-kpi-tile overview-kpi-tile--amber">
+        <div className="metric-item overview-kpi-tile">
           <div className="kpi-tile-top">
             <span className="metric-label">Converted Amount</span>
-            <span className="kpi-icon-well kpi-icon-well--amber" aria-hidden="true">
-              <IndianRupee size={15} />
-            </span>
-          </div>
-          <div className="kpi-value-row">
-            <span className="metric-value text-primary">
-              {formatCurrency(metrics.totalConverted)}
-            </span>
             {renderDelta(amountDelta)}
           </div>
-          <Sparkline values={amountSpark} color="var(--amber)" id="spark-amount" />
+          <span className="metric-value">
+            {formatCurrency(metrics.totalConverted)}
+          </span>
+          <Sparkline values={amountSpark} color="var(--text-secondary)" id="spark-amount" />
           <span className="metric-sub">Avg {formatCurrency(metrics.avgTicket)} · Med {formatCurrency(metrics.medianTicket)}</span>
         </div>
 
-        <div className="metric-item overview-kpi-tile overview-kpi-tile--emerald">
+        <div className="metric-item overview-kpi-tile">
           <div className="kpi-tile-top">
             <span className="metric-label">Total Revenue</span>
-            <span className="kpi-icon-well kpi-icon-well--emerald" aria-hidden="true">
-              <TrendingUp size={15} />
-            </span>
           </div>
           <span className="metric-value text-emerald">
             {formatCurrency(totalRevenue)}

@@ -92,7 +92,7 @@ const MarketingHeatmap = ({ data }) => {
       <div className="matrix-card-toolbar">
         <div className="matrix-card-heading">
           <h2 className="card-title">Booking Activity Heatmap</h2>
-          <p className="card-subtitle">Conversion volume by day of week and time of day — spot peak hours and quiet zones.</p>
+          <p className="card-subtitle">Conversion volume by day of week and hour.</p>
         </div>
         <MatrixFilter metric={metric} setMetric={setMetric} />
       </div>

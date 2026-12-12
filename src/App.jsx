@@ -47,13 +47,9 @@ const EXPORT_COLUMNS = [
   'timestamp',
 ];
 
-const EditorialHeading = ({ index, title, subtitle }) => (
+const EditorialHeading = ({ title }) => (
   <div className="editorial-section-head">
-    <span className="editorial-section-index">{index}</span>
-    <div>
-      <h2 className="editorial-section-title">{title}</h2>
-      <p className="editorial-section-sub">{subtitle}</p>
-    </div>
+    <h2 className="editorial-section-title">{title}</h2>
   </div>
 );
 
@@ -488,11 +484,8 @@ function App() {
   const m = filteredLocalMetrics || data?.metrics;
   const activeTabIndex = WORKSPACE_TABS.findIndex((t) => t.id === activeSection);
   const activeTabMeta = view === 'mailer'
-    ? { label: 'EMI Mailer', description: 'Daily executive email digest preview · next-day delivery' }
+    ? { label: 'EMI Mailer' }
     : WORKSPACE_TABS[activeTabIndex] || WORKSPACE_TABS[0];
-  const sectionBadge = view === 'mailer'
-    ? 'MAILER'
-    : `${String((activeTabIndex >= 0 ? activeTabIndex : 0) + 1).padStart(2, '0')} / ${String(WORKSPACE_TABS.length).padStart(2, '0')}`;
 
   return (
     <div className="app-shell">
@@ -508,9 +501,7 @@ function App() {
 
       <div className="app-main">
         <TopFilterBar
-          sectionBadge={sectionBadge}
           title={activeTabMeta.label}
-          description={activeTabMeta.description}
           showSlicers={!loading && view === 'dashboard' && Boolean(data)}
           data={data}
           filters={filters}

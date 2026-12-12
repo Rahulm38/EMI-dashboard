@@ -42,7 +42,7 @@ const RevenueYieldCharts = ({ tenureData, roiData, summary, roiInsight }) => {
 
   if (widest) {
     if (widest.gap > 0) {
-      insightContent = `<strong>${widest.name}</strong> tenure contributes ${widest.pShare.toFixed(1)}% of principal but ${widest.iShare.toFixed(1)}% of interest — a <strong>+${widest.gap.toFixed(1)}pt yield premium</strong> driven by compounding over a longer term.`;
+      insightContent = `<strong>${widest.name}</strong> tenure contributes ${widest.pShare.toFixed(1)}% of principal but ${widest.iShare.toFixed(1)}% of interest, a <strong>+${widest.gap.toFixed(1)}pt yield premium</strong> driven by compounding over a longer term.`;
     } else {
       insightContent = `<strong>${widest.name}</strong> tenure contributes ${widest.pShare.toFixed(1)}% of principal but only ${widest.iShare.toFixed(1)}% of interest.`;
     }

@@ -1,11 +1,9 @@
 export const FUNNEL_STEPS = Object.freeze([
-  { label: 'Eligibility check started', short: 'Check' },
-  { label: 'Eligible', short: 'Eligible' },
-  { label: 'Transactions shown', short: 'Txns shown' },
-  { label: 'Transaction selected', short: 'Selected' },
-  { label: 'Tenure selected', short: 'Tenure' },
-  { label: 'Continue tapped', short: 'Continue' },
-  { label: 'Review viewed', short: 'Review' },
-  { label: 'Swipe to confirm', short: 'Swipe' },
-  { label: 'Loan booked', short: 'Booked' },
+  { label: 'Offer banner opened', short: 'Offer' },
+  { label: 'Limit verified', short: 'Limit' },
+  { label: 'Purchase chosen', short: 'Purchase' },
+  { label: 'Plan configured', short: 'Plan' },
+  { label: 'Terms accepted', short: 'Terms' },
+  { label: 'OTP verified', short: 'OTP' },
+  { label: 'EMI activated', short: 'Activated' },
 ]);
