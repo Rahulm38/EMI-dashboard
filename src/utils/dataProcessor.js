@@ -1,5 +1,21 @@
 import Papa from 'papaparse';
 
+const bookingTime = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Kolkata',
+  year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: 'numeric', hourCycle: 'h23', weekday: 'short',
+});
+
+const processingFeeBands = [
+  { name: 'Fee credit', below: 0 },
+  { name: 'Under ₹150', below: 150 },
+  { name: '₹150–<₹300', below: 300 },
+  { name: '₹300–<₹500', below: 500 },
+  { name: '₹500–<₹750', below: 750 },
+  { name: '₹750–<₹1,000', below: 1000 },
+  { name: '₹1,000+', below: Infinity },
+];
+
 const getPercentile = (arr, p) => {
   if (arr.length === 0) return 0;
   const index = (arr.length - 1) * p;
@@ -317,8 +333,8 @@ export const calculateMetrics = (data) => {
   const medianEmi = sortedEmis[Math.floor(sortedEmis.length / 2)]?.emi_amount_per_month || 0;
 
   const validDates = data.filter(d => d.date && !isNaN(d.date.getTime())).map(d => d.date);
-  const minDateStr = validDates.length ? new Date(Math.min(...validDates)).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A';
-  const maxDateStr = validDates.length ? new Date(Math.max(...validDates)).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A';
+  const minDateStr = validDates.length ? new Date(Math.min(...validDates)).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : 'N/A';
+  const maxDateStr = validDates.length ? new Date(Math.max(...validDates)).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : 'N/A';
   
   const dateRange = `${minDateStr} - ${maxDateStr}`;
   const conversionInsight = `Total interest income generated: ${formatCurrency(totalInterest + totalProcessingFee)} (Interest ${formatCurrency(totalInterest)} + Fees ${formatCurrency(totalProcessingFee)}).`;
@@ -374,7 +390,8 @@ export const calculateMetrics = (data) => {
   });
 
   // Processing Fees
-  const feeBuckets = {};
+  const feeBands = processingFeeBands.map(({ name, below }) => ({ name, below, count: 0 }));
+  const zeroFeeBand = { name: '₹0', count: 0 };
   const osBuckets = {};
 
   // Temporal Tracking
@@ -562,19 +579,13 @@ export const calculateMetrics = (data) => {
 
     // Processing Fee
     const fee = row.processing_fee;
-    if (!feeBuckets[fee]) feeBuckets[fee] = { count: 0, amount: 0 };
-    feeBuckets[fee].count++;
-    feeBuckets[fee].amount += fee;
+    const band = fee === 0 ? zeroFeeBand : feeBands.find(({ below }) => fee < below);
+    if (band) band.count++;
 
     // Time
     if (row.date && !isNaN(row.date.getTime())) {
-      const parts = new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Kolkata',
-        year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: 'numeric', hourCycle: 'h23',
-        weekday: 'short'
-      }).formatToParts(row.date);
-      
+      const parts = bookingTime.formatToParts(row.date);
+
       const map = {};
       for (const { type, value } of parts) map[type] = value;
       
@@ -681,12 +692,13 @@ export const calculateMetrics = (data) => {
   const timeInsight = `Peak booking hour is ${displayHour}, capturing ${hourPct}% (${hourBuckets[peakHour]}) of all daily bookings.`;
 
   // 4. Processing Fee Insight
-  let mostCommonFee = Object.keys(feeBuckets)[0];
-  Object.keys(feeBuckets).forEach(k => {
-    if (feeBuckets[k].count > feeBuckets[mostCommonFee].count) mostCommonFee = k;
-  });
-  const feePct = ((feeBuckets[mostCommonFee].count / data.length) * 100).toFixed(1);
-  const feeInsight = `Rs. ${mostCommonFee} is the most common processing fee, covering ${feePct}% of all bookings (${feeBuckets[mostCommonFee].count} users). This is a fixed flat fee regardless of ticket size.`;
+  const [credits, ...paidFees] = feeBands;
+  const feeData = [credits, zeroFeeBand, ...paidFees].filter(band => band.count > 0).map(({ name, count }) => ({ name, count }));
+  const topFeeBand = feeData.reduce((top, band) => band.count > top.count ? band : top, { count: 0 });
+  const feePct = (topFeeBand.count / data.length * 100).toFixed(1);
+  const feeInsight = topFeeBand.count
+    ? `${topFeeBand.name} is the most common processing fee bracket, with ${topFeeBand.count.toLocaleString('en-IN')} bookings (${feePct}%).`
+    : '';
 
   // 5. Value Concentration Insight (Matched to HTML prototype)
   const big = data.filter(d => d.converted_amount >= 50000);
@@ -1085,7 +1097,7 @@ export const calculateMetrics = (data) => {
       daily: Object.keys(dayBuckets).sort().map(d => ({ name: d, count: dayBuckets[d].count, amount: dayBuckets[d].amount })),
       hourly: hourBuckets.map((count, hr) => ({ name: `${hr}:00`, count }))
     },
-    feeData: Object.keys(feeBuckets).map(fee => ({ name: `Rs. ${fee}`, count: feeBuckets[fee].count })),
+    feeData,
     costData: data.map(row => ({
       interest_rate: row.interest_rate,
       tenure: row.tenure,

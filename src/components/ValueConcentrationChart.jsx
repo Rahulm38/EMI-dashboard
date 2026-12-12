@@ -6,16 +6,17 @@ import DOMPurify from 'dompurify';
 
 const ValueConcentrationChart = ({ topBookings, totalConverted, insight }) => {
   const chartData = useMemo(() => {
-    return topBookings.map((booking, index) => {
-      const cumulative = topBookings
-        .slice(0, index + 1)
-        .reduce((sum, item) => sum + item.converted_amount, 0);
-      return {
-        name: `Top ${index + 1}`,
+    const data = [];
+    let cumulative = 0;
+    for (const booking of topBookings) {
+      cumulative += booking.converted_amount;
+      data.push({
+        name: `Top ${data.length + 1}`,
         amount: booking.converted_amount,
-        cumulativePct: (cumulative / totalConverted) * 100
-      };
-    });
+        cumulativePct: cumulative / totalConverted * 100,
+      });
+    }
+    return data;
   }, [topBookings, totalConverted]);
 
   if (!chartData.length) return null;
@@ -36,7 +37,7 @@ const ValueConcentrationChart = ({ topBookings, totalConverted, insight }) => {
             margin={{ top: 16, right: 24, left: 16, bottom: 48 }}
           >
             <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
-            <XAxis dataKey="name" stroke="var(--text-tertiary)" tick={{ fill: 'var(--text-tertiary)', fontSize: 11 }} angle={-35} textAnchor="end" interval={0}>
+            <XAxis dataKey="name" stroke="var(--text-tertiary)" tick={{ fill: 'var(--text-tertiary)', fontSize: 11 }} angle={-35} textAnchor="end" interval={Math.max(0, Math.ceil(chartData.length / 8) - 1)}>
               <Label value="Top Bookings (Ranked)" offset={-4} position="insideBottom" fill="var(--text-secondary)" fontSize={11} dy={22} />
             </XAxis>
             <YAxis yAxisId="left" stroke="var(--primary-light)" tick={{ fill: 'var(--text-tertiary)', fontSize: 11 }} tickFormatter={(val) => {
@@ -46,7 +47,7 @@ const ValueConcentrationChart = ({ topBookings, totalConverted, insight }) => {
             }}>
               <Label value="Loan Amount (₹)" angle={-90} position="insideLeft" fill="var(--text-secondary)" fontSize={11} dx={-8} style={{ textAnchor: 'middle' }} />
             </YAxis>
-            <YAxis yAxisId="right" orientation="right" stroke="var(--accent-purple)" tick={{ fill: 'var(--text-tertiary)', fontSize: 11 }} tickFormatter={(val) => `${val.toFixed(1)}%`}>
+            <YAxis yAxisId="right" orientation="right" stroke="var(--accent-purple)" tick={{ fill: 'var(--text-tertiary)', fontSize: 11 }} domain={[0, 100]} tickFormatter={(val) => `${val.toFixed(1)}%`}>
               <Label value="Cumulative Share (%)" angle={90} position="insideRight" fill="var(--text-secondary)" fontSize={11} dx={8} style={{ textAnchor: 'middle' }} />
             </YAxis>
 
@@ -59,7 +60,7 @@ const ValueConcentrationChart = ({ topBookings, totalConverted, insight }) => {
             />
 
             <Bar yAxisId="left" dataKey="amount" name="Booking Amount" fill="var(--primary)" radius={[4, 4, 0, 0]} maxBarSize={36} />
-            <Line yAxisId="right" type="monotone" dataKey="cumulativePct" name="Cumulative Share" stroke="var(--accent-purple)" strokeWidth={2.5} dot={{ r: 3.5 }} />
+            <Line yAxisId="right" type="monotone" dataKey="cumulativePct" name="Cumulative Share" stroke="var(--accent-purple)" strokeWidth={2.5} dot={false} />
 
             {maxCumulativePct >= 40 && (
               <ReferenceLine yAxisId="right" y={80} stroke="var(--accent-orange)" strokeDasharray="3 3" label={{ position: 'insideTopLeft', value: '80% Value Threshold', fill: 'var(--accent-orange)', fontSize: 11 }} />

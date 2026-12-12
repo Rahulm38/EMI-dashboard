@@ -11,6 +11,8 @@ This is a reusable demo project, not affiliated with a bank, payment app, or fin
 - Processing-fee and revenue/yield views
 - Customer segmentation and repeat-user analytics
 - Marketing and platform-mix views
+- Ask EMI question library, interactive answer charts, and local AI planning
+- Drop-off analysis recalculated from the synthetic journey for the selected dates and platform
 - Interactive filters, drill-downs, and charts
 - Light/dark themes
 - GitHub Pages deployment workflow
@@ -35,7 +37,9 @@ No production or institution-specific endpoint is hardcoded in this repository.
     npm install
     npm run dev
 
-Then open the local URL printed by Vite.
+Then open the local URL printed by Vite. Ask EMI uses a signed-in Codex, Claude Code, or Antigravity CLI when available. The planner gets your question, recent conversation and date/filter context. It returns a structured analysis and layout. Booking rows and chart calculations stay in the browser. The data and journey are generated from the same synthetic sample.
+
+The static GitHub Pages build runs the built-in question library. Local development and preview also expose the loopback AI planner. The dashboard calculates drop-offs every time the date or platform changes and exports the resulting stage counts as CSV.
 
 ## Build
 

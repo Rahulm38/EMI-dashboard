@@ -507,9 +507,7 @@ body {
   z-index: 30;
   margin: -1.5rem -2rem 1.25rem;
   padding: 1.05rem 2rem 0.95rem;
-  background: var(--bg-glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--bg-surface);
 }
 
 .scroll-progress-track {

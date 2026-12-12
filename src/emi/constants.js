@@ -1,0 +1,12 @@
+export const TICKET_BAND_EDGES = Object.freeze([10000, 25000, 50000, 100000]);
+export const EMI_BAND_EDGES = Object.freeze([2500, 5000, 7000, 10000]);
+export const SPIKE_MIN_DAYS = 7;
+export const SPIKE_MAD_MULTIPLIER = 3;
+export const MAD_TO_SIGMA = 1.4826;
+export const SPIKE_ZERO_MAD_MEDIAN_FACTOR = 1.5;
+export const FEW_ROWS = 20;
+export const EMI_COMFORT_LINE = 5300;
+export const EMI_COMFORT_PERCENTILE = 0.8;
+export const REPEAT_DIRECTION_BAND_PCT = 1;
+export const SCATTER_MAX_POINTS = 1500;
+export const PARETO_SHARES = Object.freeze([0.05, 0.1, 0.2, 0.5]);

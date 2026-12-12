@@ -1,0 +1,14 @@
+/* Chart "⋯" menu (public/ui/chart-actions.js). Tokens only. */
+.ca { position: relative; display: inline-flex; }
+.ca-toggle { --btn-h: 26px; width: var(--btn-h); color: var(--muted); }
+.ca-toggle:hover, .ca-toggle[aria-expanded="true"] { color: var(--ink); background: var(--surface-2); }
+.ca-menu {
+  position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; display: flex; flex-direction: column; min-width: 160px; padding: 4px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-lg);
+}
+.ca-menu[hidden] { display: none; }
+.ca-item {
+  display: flex; align-items: center; height: 30px; padding: 0 var(--sp-3); border: 0; border-radius: var(--radius-sm); background: none;
+  color: var(--ink); font: 400 var(--step--1)/1 var(--font-sans); text-align: left; white-space: nowrap; cursor: pointer;
+}
+.ca-item:hover, .ca-item:focus-visible { background: var(--surface-2); outline: none; }

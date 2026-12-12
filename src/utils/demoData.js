@@ -1,4 +1,6 @@
-const makeRng = (seed = 42089) => {
+import { addDays, DAY_MS, istDayStartMs, istToday } from '../emi/ist.js';
+
+export const makeRng = (seed = 42089) => {
   let state = seed >>> 0;
   return () => {
     state += 0x6D2B79F5;
@@ -30,26 +32,21 @@ const calculateEmi = (principal, annualRate, tenure) => {
   return (principal * monthlyRate * factor) / (factor - 1);
 };
 
-// Build a realistic 90-day daily demand distribution (Sep 1 – Nov 29, 2026)
-// with organic growth, payday surges (1st–7th), and weekend peaks.
-const buildDaySlots = () => {
-  const start = new Date('2026-09-01T00:00:00+05:30');
-  const slots = [];
-  for (let offset = 0; offset < 90; offset += 1) {
-    const d = new Date(start.getTime() + offset * 86400000);
-    const dayOfMonth = d.getDate();
-    const dayOfWeek = d.getDay();
-    const growthFactor = 0.82 + (offset / 89) * 0.42;
-    const paydayBoost = dayOfMonth <= 7 ? 1.28 : dayOfMonth >= 26 ? 0.92 : 1.0;
-    const weekdayFactor = [1.08, 0.94, 0.96, 1.0, 1.06, 1.18, 1.22][dayOfWeek];
-    // Festive mid-October spike (Diwali shopping window)
-    const festiveBoost = offset >= 42 && offset <= 52 ? 1.38 : 1.0;
-    slots.push({
-      date: d,
-      weight: growthFactor * paydayBoost * weekdayFactor * festiveBoost,
-    });
-  }
-  return slots;
+// A rolling sample of closed IST days with billing-cycle, weekday and campaign variation.
+const buildDaySlots = (now, rng) => {
+  const firstDay = addDays(istToday(now), -120);
+  return Array.from({ length: 120 }, (_, offset) => {
+    const day = addDays(firstDay, offset);
+    const calendar = new Date(day);
+    const dayOfMonth = calendar.getUTCDate();
+    const weekday = [0.86, 1.12, 1.02, 0.98, 1.00, 1.08, 0.91][calendar.getUTCDay()];
+    const billingCycle = dayOfMonth <= 7 ? 1.28 : dayOfMonth >= 25 ? 1.12 : 0.96;
+    const campaign = (offset >= 39 && offset <= 42) || (offset >= 93 && offset <= 95) ? 1.55 : 1;
+    return {
+      epoch: istDayStartMs(day),
+      weight: weekday * billingCycle * campaign * (0.82 + offset / 300) * (0.77 + rng() * 0.46),
+    };
+  });
 };
 
 const HOUR_VALUES = Array.from({ length: 24 }, (_, h) => h);
@@ -58,21 +55,13 @@ const HOUR_WEIGHTS = [
   245, 225, 205, 195, 215, 240, 260, 275, 255, 210, 145, 62,
 ];
 
-const buildTimestamp = (rng, daySlots, dayWeights, minEpoch = 0) => {
-  let chosen = weightedPick(rng, daySlots, dayWeights);
-  if (minEpoch > 0) {
-    const minDate = new Date(minEpoch);
-    const laterSlots = daySlots.filter((s) => s.date.getTime() >= minDate.getTime());
-    if (laterSlots.length > 0) {
-      chosen = weightedPick(rng, laterSlots, laterSlots.map((s) => s.weight));
-    }
-  }
+const buildTimestamp = (rng, daySlots, minEpoch = -Infinity) => {
+  const eligible = daySlots.filter(slot => slot.epoch + DAY_MS > minEpoch);
+  if (!eligible.length) return null;
+  const chosen = weightedPick(rng, eligible, eligible.map(slot => slot.weight));
   const hour = weightedPick(rng, HOUR_VALUES, HOUR_WEIGHTS);
-  const minute = Math.floor(rng() * 60);
-  const second = Math.floor(rng() * 60);
-  const ts = new Date(chosen.date.getTime());
-  ts.setHours(hour, minute, second, 0);
-  return ts;
+  const offset = hour * 3600000 + Math.floor(rng() * 3600) * 1000;
+  return new Date(Math.max(chosen.epoch + offset, minEpoch));
 };
 
 const buildConvertedAmount = (rng, osType, boostMultiplier = 1) => {
@@ -98,7 +87,7 @@ const buildConvertedAmount = (rng, osType, boostMultiplier = 1) => {
     ? min + Math.min(max - min, -Math.log(1 - rng()) * 85000)
     : min + Math.pow(rng(), 1.15) * (max - min);
 
-  return roundTo(clamp(raw * boostMultiplier, 3000, 750000), 100);
+  return Number(roundTo(clamp(raw * boostMultiplier, 3000, 750000), rng() < 0.13 ? 100 : 0.01).toFixed(2));
 };
 
 // Realistic ticket-correlated tenure selection
@@ -117,21 +106,18 @@ const buildInterestRate = (rng, tenure) => {
   return weightedPick(rng, [16, 18, 21, 24], [10, 32, 36, 22]);
 };
 
-// Realistic tiered processing fee by ticket bracket
+// Illustrative fee schedules, including waivers, minimums and caps.
 const buildProcessingFee = (rng, amount) => {
-  if (amount < 15000) return weightedPick(rng, [199, 299], [78, 22]);
-  if (amount < 35000) return weightedPick(rng, [299, 499], [42, 58]);
-  if (amount < 75000) return weightedPick(rng, [499, 699, 899], [20, 56, 24]);
-  return weightedPick(rng, [699, 899, 999], [12, 32, 56]);
+  if (rng() < 0.065) return 0;
+  const rate = weightedPick(rng, [0.006, 0.009, 0.012, 0.015], [18, 41, 31, 10]);
+  return Math.round(clamp(amount * rate, 149, 999));
 };
 
-export const generateDemoCsv = () => {
+export const generateDemoCsv = (now = Date.now()) => {
   const rng = makeRng();
-  const daySlots = buildDaySlots();
-  const dayWeights = daySlots.map((s) => s.weight);
-
-  const uniqueUsers = 3100;
-  const repeatCount = 500;
+  const daySlots = buildDaySlots(now, rng);
+  const uniqueUsers = 4180;
+  const repeatCount = 925;
   const rows = [];
   const firstPlanByUser = new Map();
 
@@ -142,11 +128,11 @@ export const generateDemoCsv = () => {
     const amount = buildConvertedAmount(rng, osType);
     const tenure = buildTenure(rng, amount);
     const interestRate = buildInterestRate(rng, tenure);
-    const emi = roundTo(calculateEmi(amount, interestRate, tenure), 1);
-    const totalPayable = roundTo(emi * tenure, 1);
-    const totalInterest = roundTo(Math.max(0, totalPayable - amount), 1);
+    const emi = Number(calculateEmi(amount, interestRate, tenure).toFixed(2));
+    const totalPayable = Number((emi * tenure).toFixed(2));
+    const totalInterest = Number((totalPayable - amount).toFixed(2));
     const processingFee = buildProcessingFee(rng, amount);
-    const ts = buildTimestamp(rng, daySlots, dayWeights);
+    const ts = buildTimestamp(rng, daySlots);
 
     firstPlanByUser.set(i, { userId, osType, ts: ts.getTime() });
 
@@ -174,14 +160,17 @@ export const generateDemoCsv = () => {
     const prev = firstPlanByUser.get(userIdx);
     const usesSecondCard = rng() < 0.16;
     const cardId = `demo_card_${pad(userIdx + 1, 5)}_${usesSecondCard ? 2 : 1}`;
-    const minReturnEpoch = prev.ts + (10 + Math.floor(rng() * 25)) * 86400000;
-    const ts = buildTimestamp(rng, daySlots, dayWeights, minReturnEpoch);
+    const gap = weightedPick(rng, [0.1, 1, 5, 14, 30], [15, 18, 29, 25, 13]);
+    const minReturnEpoch = prev.ts + Math.round(gap * DAY_MS);
+    const ts = buildTimestamp(rng, daySlots, minReturnEpoch);
+    if (!ts) continue;
+    firstPlanByUser.set(userIdx, { ...prev, ts: ts.getTime() });
     const amount = buildConvertedAmount(rng, prev.osType, 1.18);
     const tenure = buildTenure(rng, amount);
     const interestRate = buildInterestRate(rng, tenure);
-    const emi = roundTo(calculateEmi(amount, interestRate, tenure), 1);
-    const totalPayable = roundTo(emi * tenure, 1);
-    const totalInterest = roundTo(Math.max(0, totalPayable - amount), 1);
+    const emi = Number(calculateEmi(amount, interestRate, tenure).toFixed(2));
+    const totalPayable = Number((emi * tenure).toFixed(2));
+    const totalInterest = Number((totalPayable - amount).toFixed(2));
     const processingFee = buildProcessingFee(rng, amount);
 
     rows.push({

@@ -1,0 +1,263 @@
+/* Chat components shared by the dashboard side panel (.ai-panel) and the standalone chat page (body.chat-page).
+   One source for the composer, conversation, answer cards, charts, tables and states. Tokens only (tokens.css);
+   panel-only layout lives in ui/assistant-panel.css, page-only shell in assistant.css. */
+
+
+:is(.ai-panel, .chat-page) .icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+:is(.ai-panel, .chat-page) .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* ---------- composer ---------- */
+:is(.ai-panel, .chat-page) .composer { padding: var(--sp-2) var(--sp-3); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); transition: border-color var(--dur) var(--ease); }
+/* One focus cue for the whole box: an accent border with a soft halo, no offset outline (it stacked with the controls' rings). */
+:is(.ai-panel, .chat-page) .composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-weak); }
+:is(.ai-panel, .chat-page) .composer :is(button, select, .switch input + .switch-track):focus-visible { outline: 1.5px solid var(--accent); outline-offset: 0; }
+:is(.ai-panel, .chat-page) .composer textarea { display: block; width: 100%; height: auto; min-height: 44px; max-height: 132px; padding: 0; border: 0; border-radius: 0; outline: none; background: none; resize: none; box-shadow: none; font: 400 var(--step-0)/1.5 var(--font-sans); overflow-y: auto; }
+:is(.ai-panel, .chat-page) .composer textarea::placeholder { color: var(--muted); }
+:is(.ai-panel, .chat-page) .composer-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-top: var(--sp-1); }
+/* One row at ~420px: the assistant picker shrinks (ellipsis) before the live switch or send button do. */
+:is(.ai-panel, .chat-page) .composer-options { display: flex; align-items: center; gap: 2px; min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; }
+:is(.ai-panel, .chat-page) .composer-field-text { display: block; flex: none; }
+:is(.ai-panel, .chat-page) .composer-options .switch { flex: none; }
+:is(.ai-panel, .chat-page) .model-picker { position: relative; min-width: 0; flex: 0 1 auto; }
+:is(.ai-panel, .chat-page) .picker-btn { display: inline-flex; align-items: center; gap: 4px; max-width: 200px; height: 26px; padding: 0 6px 0 8px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-2); font: 500 var(--step--2)/1 var(--font-sans); cursor: pointer; }
+:is(.ai-panel, .chat-page) .picker-btn:is(:hover, [aria-expanded="true"]) { background: var(--surface-2); color: var(--ink); }
+:is(.ai-panel, .chat-page) .picker-btn .icon { width: 14px; height: 14px; color: var(--muted); }
+:is(.ai-panel, .chat-page) .picker-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(.ai-panel, .chat-page) .picker-menu { position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 20; width: 260px; max-height: 360px; overflow-y: auto; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-lg); }
+:is(.ai-panel, .chat-page) .picker-group { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 8px 8px 4px; color: var(--muted); font: 600 var(--step--2)/1.2 var(--font-sans); }
+:is(.ai-panel, .chat-page) .picker-group:not(:first-child) { margin-top: 4px; border-top: 1px solid var(--line); padding-top: 10px; }
+:is(.ai-panel, .chat-page) .picker-group small { font-weight: 400; }
+:is(.ai-panel, .chat-page) .picker-group.is-off { opacity: .6; cursor: help; }
+:is(.ai-panel, .chat-page) .picker-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: 400 var(--step--1)/1.3 var(--font-sans); text-align: left; cursor: pointer; }
+:is(.ai-panel, .chat-page) .picker-item:is(:hover, :focus-visible) { background: var(--surface-2); outline: none; }
+:is(.ai-panel, .chat-page) .picker-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+:is(.ai-panel, .chat-page) .picker-text small { color: var(--muted); font-size: var(--step--2); }
+:is(.ai-panel, .chat-page) .picker-item .icon { width: 14px; height: 14px; color: var(--accent); visibility: hidden; }
+:is(.ai-panel, .chat-page) .picker-item[aria-checked="true"] .icon { visibility: visible; }
+:is(.ai-panel, .chat-page) .switch { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px; font-size: var(--step--2); color: var(--muted); cursor: pointer; white-space: nowrap; }
+:is(.ai-panel, .chat-page) .switch input { position: absolute; left: 4px; width: 26px; height: 15px; margin: 0; opacity: 0; cursor: pointer; }
+:is(.ai-panel, .chat-page) .switch-track { position: relative; width: 26px; height: 15px; border-radius: var(--radius-pill); background: var(--line-strong); transition: background-color var(--dur) var(--ease); }
+:is(.ai-panel, .chat-page) .switch-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--surface); transition: transform var(--dur) var(--ease); }
+:is(.ai-panel, .chat-page) .switch input:checked + .switch-track { background: var(--accent); }
+:is(.ai-panel, .chat-page) .switch input:checked + .switch-track::after { transform: translateX(11px); }
+:is(.ai-panel, .chat-page) .switch input:focus-visible + .switch-track { outline: 2px solid var(--accent); outline-offset: 2px; }
+:is(.ai-panel, .chat-page) .send-button, :is(.ai-panel, .chat-page) .stop-button { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 28px; border-radius: var(--radius-sm); padding: 0; }
+:is(.ai-panel, .chat-page) .send-button { width: 28px; border: 0; background: var(--accent); color: var(--on-accent); }
+:is(.ai-panel, .chat-page) .send-button:hover:not(:disabled) { background: var(--accent-hover); }
+:is(.ai-panel, .chat-page) .send-button:disabled, :is(.ai-panel, .chat-page) .stop-button:disabled { cursor: wait; opacity: .6; }
+:is(.ai-panel, .chat-page) .stop-button { gap: 6px; padding: 0 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-size: var(--step--2); font-weight: 500; }
+:is(.ai-panel, .chat-page) .stop-button:hover { background: var(--surface-2); }
+:is(.ai-panel, .chat-page) .stop-square { width: 8px; height: 8px; border-radius: 2px; background: currentColor; }
+:is(.ai-panel, .chat-page) .composer-note { margin: var(--sp-1) 0 0; font-size: var(--step--2); color: var(--warn); }
+:is(.ai-panel, .chat-page) .composer-note:empty { display: none; }
+
+/* ---------- suggestion pills ---------- */
+:is(.ai-panel, .chat-page) .pill, :is(.ai-panel, .chat-page) .suggestions button {
+  flex: 0 1 auto; height: auto; padding: 4px 11px; border: 1px solid var(--line); border-radius: var(--radius-pill);
+  background: var(--surface); color: var(--ink-2); font: 400 var(--step--2)/1.5 var(--font-sans); text-align: left; cursor: pointer;
+}
+:is(.ai-panel, .chat-page) .pill-instant { background: var(--surface-2); }
+:is(.ai-panel, .chat-page) .pill-instant::before { content: "⚡"; margin-right: 5px; font-size: .9em; }
+
+/* ---------- analysis library ---------- */
+:is(.ai-panel, .chat-page) .ai-browse { display: inline-flex; align-items: center; gap: 4px; margin-top: var(--sp-3); padding: 0; border: 0; background: none; color: var(--accent-ink); font: 600 var(--step--1)/1.4 var(--font-sans); cursor: pointer; }
+:is(.ai-panel, .chat-page) .ai-browse .icon { width: 14px; height: 14px; }
+:is(.ai-panel, .chat-page) .ai-browse:hover { text-decoration: underline; }
+:is(.ai-panel, .chat-page).show-library :is(.ai-welcome, .conversation) { display: none; }
+:is(.ai-panel, .chat-page) .ai-library { display: flex; flex-direction: column; gap: var(--sp-4); }
+:is(.ai-panel, .chat-page) .ai-library[hidden] { display: none; }
+:is(.ai-panel, .chat-page) .ai-library-head { display: flex; align-items: center; justify-content: space-between; }
+:is(.ai-panel, .chat-page) .ai-library-head .ai-lead { margin: 0; }
+:is(.ai-panel, .chat-page) .ai-lib-group h3 { margin: 0 0 var(--sp-2); font: 600 var(--step--2)/1.3 var(--font-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+:is(.ai-panel, .chat-page) .ai-lib-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; }
+:is(.ai-panel, .chat-page) .ai-lib-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+:is(.ai-panel, .chat-page) .vt { flex: none; width: 72px; height: 44px; padding: 4px; border-radius: 6px; background: var(--surface-2); overflow: visible; }
+:is(.ai-panel, .chat-page) .vt * { vector-effect: non-scaling-stroke; }
+:is(.ai-panel, .chat-page) .vt-a { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+:is(.ai-panel, .chat-page) .vt-m { fill: none; stroke: var(--s2, var(--muted)); stroke-width: 1.2; opacity: .8; }
+:is(.ai-panel, .chat-page) .vt-m2 { fill: none; stroke: var(--s4, var(--muted)); stroke-width: 1.2; opacity: .8; }
+:is(.ai-panel, .chat-page) .vt-g { stroke: var(--line); stroke-width: 1; }
+:is(.ai-panel, .chat-page) .vt-g2 { fill: var(--line); }
+:is(.ai-panel, .chat-page) .vt-ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; opacity: .7; }
+:is(.ai-panel, .chat-page) .vt-f { fill: var(--accent); }
+:is(.ai-panel, .chat-page) .vt-f2 { fill: var(--s2, var(--muted)); }
+:is(.ai-panel, .chat-page) .vt-f3 { fill: var(--s4, var(--muted)); }
+:is(.ai-panel, .chat-page) .vt-area { fill: var(--accent); opacity: .16; }
+:is(.ai-panel, .chat-page) .vt-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 1; }
+:is(.ai-panel, .chat-page) .vt-dot2 { fill: var(--accent); opacity: .65; }
+:is(.ai-panel, .chat-page) .vt-box { fill: var(--accent-weak); stroke: var(--accent); stroke-width: 1.2; }
+:is(.ai-panel, .chat-page) .vt-ring { fill: none; stroke: var(--accent); stroke-width: 7; }
+:is(.ai-panel, .chat-page) .vt-ring2 { fill: none; stroke: var(--s2, var(--muted)); stroke-width: 7; opacity: .55; }
+:is(.ai-panel, .chat-page) .vt-cell { fill: var(--accent); }
+:is(.ai-panel, .chat-page) .vt-cell2 { fill: var(--s2, var(--muted)); }
+:is(.ai-panel, .chat-page) .vt-gap { fill: none; stroke: var(--muted); stroke-width: .8; stroke-dasharray: 1.4 1; opacity: .7; }
+:is(.ai-panel, .chat-page) .vt-band { fill: var(--accent); opacity: .38; }
+:is(.ai-panel, .chat-page) .vt-band2 { fill: var(--muted); opacity: .26; }
+:is(.ai-panel, .chat-page) .vt-tile { fill: var(--surface); stroke: var(--line); }
+:is(.ai-panel, .chat-page) .vt-up { fill: var(--up); }
+:is(.ai-panel, .chat-page) .vt-down { fill: var(--down); }
+:is(.ai-panel, .chat-page) .ai-lib-item { display: flex; flex-direction: row; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: 400 var(--step--1)/1.35 var(--font-sans); text-align: left; cursor: pointer; transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease); }
+:is(.ai-panel, .chat-page) .ai-lib-item:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-weak); }
+:is(.ai-panel, .chat-page) .ai-lib-item small { font-size: var(--step--2); color: var(--muted); }
+:is(.ai-panel, .chat-page) .ghost-btn { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted); font: 500 var(--step--2)/1 var(--font-sans); cursor: pointer; }
+:is(.ai-panel, .chat-page) .ghost-btn .icon { width: 14px; height: 14px; }
+:is(.ai-panel, .chat-page) .ghost-btn:hover { background: var(--surface-2); color: var(--ink); }
+:is(.ai-panel, .chat-page) .ai-pills + .ai-pills { margin-top: 8px; }
+:is(.ai-panel, .chat-page) .pill:hover:not(:disabled), :is(.ai-panel, .chat-page) .suggestions button:hover { background: var(--accent-weak); border-color: var(--accent); color: var(--accent-ink); }
+:is(.ai-panel, .chat-page) .suggestions { display: flex; flex-wrap: wrap; gap: 6px; }
+:is(.ai-panel, .chat-page) .suggestions button { max-width: 100%; white-space: normal; }
+
+/* ---------- conversation ---------- */
+:is(.ai-panel, .chat-page) .conversation { display: flex; flex-direction: column; gap: var(--sp-3); }
+:is(.ai-panel, .chat-page) .conversation:empty { display: none; }
+:is(.ai-panel, .chat-page) .user-message { align-self: flex-end; max-width: min(88%, 560px); padding: 6px 12px; border-radius: 14px 14px 4px 14px; background: var(--surface-2); color: var(--ink); font-size: var(--step-0); line-height: 1.5; overflow-wrap: anywhere; scroll-margin-top: var(--sp-3); }
+:is(.ai-panel, .chat-page) .assistant-answer { min-width: 0; margin-bottom: var(--sp-2); }
+:is(.ai-panel, .chat-page) .answer-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 6px; }
+:is(.ai-panel, .chat-page) .answer-title { margin: 0; font: 600 var(--step-1)/1.35 var(--font-serif); color: var(--ink); }
+:is(.ai-panel, .chat-page) .answer-meta { font-size: var(--step--2); color: var(--muted); }
+:is(.ai-panel, .chat-page) .answer-head .cov-dot { align-self: center; }
+:is(.ai-panel, .chat-page) .answer-head .stale-note { margin-left: auto; }
+:is(.ai-panel, .chat-page) .ui-stack { display: flex; flex-direction: column; gap: var(--sp-3); }
+:is(.ai-panel, .chat-page) .ui-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+:is(.ai-panel, .chat-page) .ui-grid > * { min-width: 0; }
+:is(.ai-panel, .chat-page) .ui-heading { margin: 0; font: 600 var(--step--1)/1.4 var(--font-sans); color: var(--ink-2); }
+:is(.ai-panel, .chat-page) .ui-subtitle { margin: 0; font-size: var(--step--1); color: var(--muted); }
+:is(.ai-panel, .chat-page) .answer-summary { margin: 0; font-size: var(--step-0); line-height: 1.5; color: var(--ink-2); }
+:is(.ai-panel, .chat-page) .chart-footnote { margin: var(--sp-2) 0 0; font-size: var(--step--2); color: var(--muted); }
+:is(.ai-panel, .chat-page) .ui-divider { margin: 0; border: 0; border-top: 1px solid var(--line); }
+
+/* ---------- metrics: divided stat strip ---------- */
+:is(.ai-panel, .chat-page) .metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--sp-2);
+}
+:is(.ai-panel, .chat-page) .metric {
+  min-width: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+:is(.ai-panel, .chat-page) .metric-label { font-size: var(--step--2); line-height: 1.3; color: var(--muted); text-transform: none; letter-spacing: normal; }
+:is(.ai-panel, .chat-page) .metric-value { font: 600 20px/1.3 var(--font-sans); letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; color: var(--ink); }
+:is(.ai-panel, .chat-page) .metric-delta { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: var(--step--2); color: var(--muted); flex-wrap: wrap; }
+:is(.ai-panel, .chat-page) .delta-chip { padding: 0 6px; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--ink-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+:is(.ai-panel, .chat-page) .delta-chip.is-up { background: color-mix(in srgb, var(--up) 14%, transparent); color: var(--up); }
+:is(.ai-panel, .chat-page) .delta-chip.is-down { background: color-mix(in srgb, var(--down) 14%, transparent); color: var(--down); }
+:is(.ai-panel, .chat-page) .metric-sub { margin-top: 2px; font-size: var(--step--2); color: var(--muted); }
+:is(.ai-panel, .chat-page) .metric-row { display: flex; align-items: center; gap: var(--sp-2); }
+:is(.ai-panel, .chat-page) .sparkline { flex: none; width: 60px; height: 20px; overflow: visible; }
+:is(.ai-panel, .chat-page) .sparkline polyline { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+:is(.ai-panel, .chat-page) .sparkline circle { fill: var(--accent); }
+
+/* ---------- chart card ---------- */
+:is(.ai-panel, .chat-page) .chart-card { min-width: 0; padding: var(--sp-3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+:is(.ai-panel, .chat-page) .chart-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 24px; margin-bottom: 6px; }
+:is(.ai-panel, .chat-page) .chart-head strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--step--2); font-weight: 600; color: var(--ink-2); }
+:is(.ai-panel, .chat-page) .seg { display: inline-flex; flex: none; gap: 2px; padding: 2px; border: 0; border-radius: var(--radius-sm); background: var(--surface-2); }
+:is(.ai-panel, .chat-page) .seg button { display: grid; place-items: center; width: 26px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+:is(.ai-panel, .chat-page) .seg button:hover { color: var(--ink); }
+:is(.ai-panel, .chat-page) .seg button[aria-pressed=true] { background: var(--surface); color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+:is(.ai-panel, .chat-page) .seg .icon { width: 14px; height: 14px; }
+/* Chart tools: view switcher + the shared "⋯" menu (ui/chart-actions.js). Self-contained so the standalone page needs no extra stylesheet. */
+:is(.ai-panel, .chat-page) .chart-tools { display: inline-flex; flex: none; align-items: center; gap: var(--sp-1); }
+:is(.ai-panel, .chat-page) .chart-actions, :is(.ai-panel, .chat-page) .ca { position: relative; display: inline-flex; }
+:is(.ai-panel, .chat-page) .ca-toggle { display: grid; place-items: center; width: 26px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted); cursor: pointer; }
+:is(.ai-panel, .chat-page) .ca-toggle:hover, :is(.ai-panel, .chat-page) .ca-toggle[aria-expanded="true"] { background: var(--surface-2); color: var(--ink); }
+:is(.ai-panel, .chat-page) .ca-toggle .icon { width: 16px; height: 16px; fill: currentColor; stroke: none; }
+:is(.ai-panel, .chat-page) .ca-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; display: flex; flex-direction: column; min-width: 150px; padding: var(--sp-1); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-lg); }
+:is(.ai-panel, .chat-page) .ca-menu[hidden] { display: none; }
+:is(.ai-panel, .chat-page) .ca-item { display: flex; align-items: center; height: 30px; padding: 0 var(--sp-3); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: 400 var(--step--1)/1 var(--font-sans); text-align: left; white-space: nowrap; cursor: pointer; }
+:is(.ai-panel, .chat-page) .ca-item:hover, :is(.ai-panel, .chat-page) .ca-item:focus-visible { background: var(--surface-2); outline: none; }
+:is(.ai-panel, .chat-page) .chart-container { position: relative; height: 220px; min-width: 0; }
+:is(.ai-panel, .chat-page) .chart-container.tall { height: 300px; }
+:is(.ai-panel, .chat-page) .chart-container.flow { height: 400px; }
+:is(.ai-panel, .chat-page) .chart-container > div, :is(.ai-panel, .chat-page) .chart-container canvas { max-width: 100%; }
+:is(.ai-panel, .chat-page) .empty-chart { padding: var(--sp-5); font-size: var(--step--2); text-align: center; color: var(--muted); }
+:is(.ai-panel, .chat-page) .analysis-insights { margin: var(--sp-2) 0 0; padding: 0; list-style: none; font-size: var(--step--2); line-height: 1.5; color: var(--muted); }
+:is(.ai-panel, .chat-page) .analysis-insights li { margin: 2px 0; }
+
+/* ---------- related: compact companion cards under the answer ---------- */
+:is(.ai-panel, .chat-page) .related { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: var(--sp-2); }
+:is(.ai-panel, .chat-page) .related-label { margin: 0; font: 600 var(--step--2)/1.3 var(--font-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+:is(.ai-panel, .chat-page) .related-list { display: flex; flex-direction: column; gap: var(--sp-3); }
+:is(.ai-panel, .chat-page) .related-card { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; padding: var(--sp-3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+:is(.ai-panel, .chat-page) .related-card-head { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+:is(.ai-panel, .chat-page) .related-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 var(--step--1)/1.4 var(--font-sans); color: var(--ink); }
+:is(.ai-panel, .chat-page) .related-when { flex: none; font-size: var(--step--2); color: var(--muted); }
+:is(.ai-panel, .chat-page) .related-card .metric-value { font-size: 16px; }
+:is(.ai-panel, .chat-page) .related-card .chart-card { padding: 0; background: none; border: 0; }
+:is(.ai-panel, .chat-page) .related-card .chart-container { height: 180px; }
+:is(.ai-panel, .chat-page) .related-card .chart-container.tall { height: 240px; }
+:is(.ai-panel, .chat-page) .related-card .chart-container.flow { height: 320px; }
+:is(.ai-panel, .chat-page) .related-card .answer-summary { font-size: var(--step--1); }
+
+/* ---------- disclosures: Data / Sources ---------- */
+:is(.ai-panel, .chat-page) .toggle-row { display: flex; flex-wrap: wrap; gap: 4px var(--sp-4); }
+:is(.ai-panel, .chat-page) .toggle { display: inline-flex; align-items: center; gap: 5px; height: auto; padding: 2px 0; border: 0; background: none; font-size: var(--step--2); color: var(--muted); cursor: pointer; }
+:is(.ai-panel, .chat-page) .toggle:hover { color: var(--ink); }
+:is(.ai-panel, .chat-page) .toggle .icon { width: 13px; height: 13px; }
+:is(.ai-panel, .chat-page) .toggle .icon:last-child { transition: transform var(--dur) var(--ease); }
+:is(.ai-panel, .chat-page) .toggle[aria-expanded=true] .icon:last-child { transform: rotate(180deg); }
+:is(.ai-panel, .chat-page) .toggle-panels { display: flex; flex-direction: column; gap: var(--sp-2); }
+:is(.ai-panel, .chat-page) .toggle-panels:not(:empty) > .panel:not([hidden]) { margin-top: 6px; }
+:is(.ai-panel, .chat-page) .panel { overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+:is(.ai-panel, .chat-page) .panel.notes { padding: 0; background: none; border: 0; font-size: var(--step--2); color: var(--ink-2); }
+:is(.ai-panel, .chat-page) .panel.notes ul { margin: 0 0 6px; padding-left: 16px; }
+:is(.ai-panel, .chat-page) .panel.notes li { margin: 2px 0; line-height: 1.5; }
+:is(.ai-panel, .chat-page) .provenance { display: flex; align-items: center; gap: var(--sp-2); margin-top: 4px; font-size: var(--step--2); color: var(--muted); }
+:is(.ai-panel, .chat-page) .table-scroll { max-height: 320px; overflow: auto; }
+:is(.ai-panel, .chat-page) table { width: 100%; border-collapse: collapse; font-size: var(--step--2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+:is(.ai-panel, .chat-page) th, :is(.ai-panel, .chat-page) td { padding: 6px var(--sp-3); border-top: 1px solid var(--line); text-align: left; color: var(--ink-2); }
+:is(.ai-panel, .chat-page) thead th { position: sticky; top: 0; border-top: 0; background: var(--surface-2); color: var(--muted); font-weight: 600; }
+:is(.ai-panel, .chat-page) td:not(:first-child), :is(.ai-panel, .chat-page) th:not(:first-child) { text-align: right; }
+:is(.ai-panel, .chat-page) tbody tr:hover { background: var(--surface-2); }
+:is(.ai-panel, .chat-page) .table-actions { display: flex; justify-content: space-between; gap: var(--sp-2); padding: 6px var(--sp-3); border-top: 1px solid var(--line); font-size: var(--step--2); color: var(--muted); }
+:is(.ai-panel, .chat-page) .text-button { padding: 0; border: 0; background: none; font-size: var(--step--2); color: var(--accent-ink); cursor: pointer; }
+:is(.ai-panel, .chat-page) .text-button:hover { text-decoration: underline; }
+:is(.ai-panel, .chat-page) .cov-dot { display: inline-block; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--up); }
+:is(.ai-panel, .chat-page) .cov-dot.coverage-partial { background: var(--warn); }
+:is(.ai-panel, .chat-page) .cov-dot.coverage-unavailable { background: var(--down); }
+:is(.ai-panel, .chat-page) .cov-dot.coverage-reference { background: var(--muted); }
+:is(.ai-panel, .chat-page) .status-dot { display: inline-block; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--up); }
+:is(.ai-panel, .chat-page) .status-dot.warn { background: var(--warn); }
+
+/* ---------- tabs ---------- */
+:is(.ai-panel, .chat-page) .tab-bar { display: flex; gap: var(--sp-4); margin-bottom: var(--sp-3); border-bottom: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+:is(.ai-panel, .chat-page) .tab-bar button { height: auto; margin-bottom: -1px; padding: 6px 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; font-size: var(--step--1); color: var(--muted); white-space: nowrap; cursor: pointer; }
+:is(.ai-panel, .chat-page) .tab-bar button:hover { color: var(--ink); }
+:is(.ai-panel, .chat-page) .tab-bar button[aria-selected=true] { color: var(--accent-ink); border-bottom-color: var(--accent); font-weight: 500; }
+
+/* ---------- loading skeleton, empty and error states ---------- */
+:is(.ai-panel, .chat-page) .loading, :is(.ai-panel, .chat-page) .skeleton { display: flex; flex-direction: column; gap: var(--sp-3); }
+/* The chat skeleton is a plain container of .sk blocks, not the dashboard's shimmering .skeleton block. */
+:is(.ai-panel, .chat-page) .skeleton { min-height: 0; background: none; animation: none; color: inherit; }
+:is(.ai-panel, .chat-page) .skeleton * { visibility: visible; }
+:is(.ai-panel, .chat-page) .loading-status { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--step--2); color: var(--muted); }
+:is(.ai-panel, .chat-page) .loading-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: ai-pulse 1.4s ease-in-out infinite; }
+:is(.ai-panel, .chat-page) .sk { display: block; border-radius: var(--radius-sm); background: linear-gradient(90deg, var(--surface-2) 25%, var(--line) 50%, var(--surface-2) 75%) 0 0 / 200% 100%; animation: ai-shimmer 1.4s linear infinite; }
+:is(.ai-panel, .chat-page) .sk-title { width: 42%; height: 18px; }
+:is(.ai-panel, .chat-page) .sk-line { width: 72%; height: 12px; }
+:is(.ai-panel, .chat-page) .sk-metrics { display: flex; gap: var(--sp-4); }
+:is(.ai-panel, .chat-page) .sk-metric { width: 72px; height: 34px; }
+:is(.ai-panel, .chat-page) .sk-chart { height: 200px; border-radius: var(--radius); }
+:is(.ai-panel, .chat-page) .empty-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-3); border: 1px solid var(--line); border-left: 3px solid var(--warn); background: var(--surface); border-radius: var(--radius); font-size: var(--step--1); color: var(--ink-2); }
+:is(.ai-panel, .chat-page) .empty-state .icon { color: var(--warn); }
+:is(.ai-panel, .chat-page) .empty-state a { margin-left: auto; font-size: var(--step--2); font-weight: 600; color: var(--accent-ink); }
+:is(.ai-panel, .chat-page) .error-card { padding: var(--sp-3); border: 1px solid var(--line); border-left: 3px solid var(--down); background: var(--surface); border-radius: var(--radius); font-size: var(--step--1); color: var(--ink-2); }
+:is(.ai-panel, .chat-page) .error-card p { margin: 0; }
+:is(.ai-panel, .chat-page) .error-card button { display: inline-block; height: auto; margin: 6px var(--sp-4) 0 0; padding: 0; border: 0; background: none; font-size: var(--step--2); color: var(--accent-ink); text-decoration: underline; cursor: pointer; }
+:is(.ai-panel, .chat-page) .stale-note { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; font-size: var(--step--2); line-height: 1.4; color: var(--warn); }
+:is(.ai-panel, .chat-page) .stale-note .icon { width: 13px; height: 13px; }
+:is(.ai-panel, .chat-page) .stale-note span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(.ai-panel, .chat-page) .stale-note:hover span { text-decoration: underline; }
+
+@keyframes ai-pulse { 50% { opacity: .3; transform: scale(.7); } }
+@keyframes ai-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  :is(.ai-panel, .chat-page) .loading-dot, :is(.ai-panel, .chat-page) .sk { animation: none; }
+}
+@media (min-width: 900px) {
+  .chat-page .ui-grid { grid-template-columns: repeat(var(--columns, 2), minmax(0, 1fr)); }
+}

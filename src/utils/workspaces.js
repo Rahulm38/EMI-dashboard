@@ -1,6 +1,6 @@
 import {
   Activity,
-  Calculator,
+  Funnel,
   DollarSign,
   LayoutDashboard,
   LayoutGrid,
@@ -39,9 +39,9 @@ export const WORKSPACE_TABS = [
     icon: Users,
   },
   {
-    id: 'simulator',
-    label: 'Pricing Lab',
-    description: 'Interactive what-if simulator for ROI, processing fees and volume shifts',
-    icon: Calculator,
+    id: 'drop-off',
+    label: 'Drop-off Analysis',
+    description: 'EMI journey conversion, stage drop-offs and simulated retry outcomes',
+    icon: Funnel,
   },
 ];

@@ -1,6 +1,5 @@
 import { BarChart, Bar, XAxis, YAxis, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import { Sparkles } from 'lucide-react';
-import DOMPurify from 'dompurify';
 
 const COLORS = ['var(--primary)', 'var(--accent-teal)', 'var(--accent-orange)', 'var(--accent-purple)', 'var(--secondary)'];
 
@@ -26,7 +25,7 @@ const ProcessingFeeAnalysis = ({ feeData, insight }) => {
               axisLine={false}
               tickLine={false}
               tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
-              width={64}
+              width={96}
             />
             <Tooltip
               cursor={{ fill: 'var(--chart-cursor-fill)' }}
@@ -49,7 +48,7 @@ const ProcessingFeeAnalysis = ({ feeData, insight }) => {
       {insight && (
         <div className="insight-callout" style={{ marginTop: 'auto' }}>
           <span className="insight-callout-icon"><Sparkles size={15} /></span>
-          <span className="insight-callout-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(insight) }}></span>
+          <span className="insight-callout-text">{insight}</span>
         </div>
       )}
     </div>

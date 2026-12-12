@@ -1,6 +1,9 @@
 import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { processCsvData, calculateMetrics, sanitizeCsvForStorage } from './utils/dataProcessor';
 import { generateDemoCsv } from './utils/demoData';
+import { prepareDataset } from './emi/engine';
+import { istDateOf } from './emi/ist';
+import { buildDemoJourney } from './emi/journey';
 import AppSidebar from './components/AppSidebar';
 import TopFilterBar from './components/TopFilterBar';
 import MailerPage from './components/MailerPage';
@@ -26,7 +29,8 @@ const RevenueYieldCharts = lazy(() => import('./components/RevenueYieldCharts'))
 const BookingMapChart = lazy(() => import('./components/BookingMapChart'));
 const RepeatUserAnalytics = lazy(() => import('./components/RepeatUserAnalytics'));
 const PlatformMix = lazy(() => import('./components/PlatformMix'));
-const WhatIfSimulator = lazy(() => import('./components/WhatIfSimulator'));
+const AskEmi = lazy(() => import('./components/AskEmi'));
+const DropOffAnalysis = lazy(() => import('./components/DropOffAnalysis'));
 
 const EXPORT_COLUMNS = [
   'user_id',
@@ -53,7 +57,7 @@ const EditorialHeading = ({ index, title, subtitle }) => (
   </div>
 );
 
-const DashboardCanvas = memo(({ m, filteredRows }) => (
+const DashboardCanvas = memo(({ m, journey, filters }) => (
   <Suspense fallback={<LoadingState />}>
     <div className="workspace-stack">
       <section id="overview" className="story-section section-anchor">
@@ -167,11 +171,11 @@ const DashboardCanvas = memo(({ m, filteredRows }) => (
         </div>
       </section>
 
-      <section id="simulator" className="story-section section-anchor">
-        <EditorialHeading index="06" title="Pricing Lab" subtitle="Interactive what-if simulator for ROI, processing fees and conversion volume" />
+      <section id="drop-off" className="story-section section-anchor" aria-label="Drop-off Analysis">
+        <EditorialHeading index="06" title="Drop-off Analysis" subtitle="EMI journey conversion, stage drop-offs and simulated retry outcomes" />
         <div className="dashboard-grid">
           <div className="col-span-12 glass-card flex-col">
-            <WhatIfSimulator rows={filteredRows} />
+            <DropOffAnalysis journey={journey} filters={filters} />
           </div>
         </div>
         <KeyTakeaways takeaways={m.keyTakeaways} />
@@ -214,8 +218,8 @@ function App() {
         if (validDates.length) {
           const minEpoch = Math.min(...validDates);
           const maxEpoch = Math.max(...validDates);
-          minDateStr = new Date(minEpoch).toISOString().split('T')[0];
-          maxDateStr = new Date(maxEpoch).toISOString().split('T')[0];
+          minDateStr = istDateOf(minEpoch);
+          maxDateStr = istDateOf(maxEpoch);
           minDateTime = new Date(minEpoch).toISOString();
           maxDateTime = new Date(maxEpoch).toISOString();
         }
@@ -255,7 +259,7 @@ function App() {
 
       const doc = document.documentElement;
       const atBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 28;
-      if (atBottom) {
+      if (atBottom && document.getElementById(sectionIds.at(-1))) {
         const lastId = sectionIds[sectionIds.length - 1];
         setActiveSection((prev) => (prev === lastId ? prev : lastId));
         return;
@@ -314,18 +318,30 @@ function App() {
 
   const rawRows = data?.rawData;
 
+  const assistantDataset = useMemo(() => {
+    const entries = (rawRows || []).filter(row => row.converted_amount > 0 && row.date && Number.isFinite(row.date.getTime()));
+    if (!entries.length) return null;
+    const sourceLabel = isDemoData ? 'Synthetic EMI bookings' : fileName;
+    const dataset = prepareDataset(entries.map(row => ({
+      ...row, auth_id: row.user_id, aan_number: row.card_id, loan_number: row.plan_id,
+      consent_timestamp: row.date.toISOString(), conversion_status: 'Y',
+    })), sourceLabel);
+    return dataset.rows.length ? dataset : null;
+  }, [rawRows, isDemoData, fileName]);
+
+  const journey = useMemo(() => (
+    isDemoData && assistantDataset ? buildDemoJourney(assistantDataset) : []
+  ), [isDemoData, assistantDataset]);
+
   const filteredRows = useMemo(() => {
     if (!rawRows) return [];
 
     let result = rawRows;
     if (filters.startDate) {
-      const start = new Date(filters.startDate);
-      result = result.filter((d) => d.date && d.date >= start);
+      result = result.filter((row) => row.date && istDateOf(row.date) >= filters.startDate);
     }
     if (filters.endDate) {
-      const end = new Date(filters.endDate);
-      end.setHours(23, 59, 59, 999);
-      result = result.filter((d) => d.date && d.date <= end);
+      result = result.filter((row) => row.date && istDateOf(row.date) <= filters.endDate);
     }
     if (filters.platform && filters.platform !== 'ALL') {
       result = result.filter((d) => (d.os_type || 'Unknown') === filters.platform);
@@ -346,12 +362,12 @@ function App() {
     if (!validRows.length) return null;
 
     const reportDate = validRows.reduce((latest, row) => {
-      const dateKey = row.date.toISOString().slice(0, 10);
+      const dateKey = istDateOf(row.date);
       return dateKey > latest ? dateKey : latest;
     }, '');
 
     const reportRows = validRows.filter(
-      (row) => row.date.toISOString().slice(0, 10) === reportDate
+      (row) => istDateOf(row.date) === reportDate
     );
     if (!reportRows.length) return null;
 
@@ -446,8 +462,8 @@ function App() {
           if (validDates.length) {
             const minEpoch = Math.min(...validDates);
             const maxEpoch = Math.max(...validDates);
-            minDateStr = new Date(minEpoch).toISOString().split('T')[0];
-            maxDateStr = new Date(maxEpoch).toISOString().split('T')[0];
+            minDateStr = istDateOf(minEpoch);
+            maxDateStr = istDateOf(maxEpoch);
             minDateTime = new Date(minEpoch).toISOString();
             maxDateTime = new Date(maxEpoch).toISOString();
           }
@@ -515,7 +531,7 @@ function App() {
           {!loading && data && (
             <div className={view === 'dashboard' ? '' : 'view-hidden'}>
               {!m && <NoMatchingRecordsState />}
-              {m && <DashboardCanvas m={m} filteredRows={filteredRows} />}
+              {m && <DashboardCanvas m={m} journey={journey} filters={filters} />}
             </div>
           )}
         </main>
@@ -531,6 +547,11 @@ function App() {
           </nav>
         </footer>
       </div>
+      {!loading && !error && assistantDataset && (
+        <Suspense fallback={null}>
+          <AskEmi dataset={assistantDataset} journey={journey} filters={filters} />
+        </Suspense>
+      )}
     </div>
   );
 }
