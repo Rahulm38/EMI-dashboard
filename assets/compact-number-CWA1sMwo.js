@@ -1,0 +1,1 @@
+function e(e){let t=Math.abs(e),n=e<0?`-`:``;if(t<1e3)return n+String(Number.isInteger(t)?t:Number(t.toPrecision(3)));let[r,i]=t>=1e7?[1e7,` Cr`]:t>=1e5?[1e5,`L`]:[1e3,`K`],a=Number((t/r).toPrecision(3));return a>=100&&i===`K`?[a,i]=[1,`L`]:a>=100&&i===`L`&&([a,i]=[1,` Cr`]),`${n}${a.toLocaleString(`en-IN`,{maximumFractionDigits:2})}${i}`}export{e as t};
