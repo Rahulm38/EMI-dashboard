@@ -1,45 +1,73 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, Label, LabelList } from 'recharts';
-import { Sparkles } from 'lucide-react';
 import DOMPurify from 'dompurify';
+import ChartTooltip from './ChartTooltip';
 
-const EmiComfortChart = ({ data, insight }) => {
+const EmiComfortChart = ({ data = [], insight }) => {
+  const totalUsers = data.reduce((sum, item) => sum + (item.users || 0), 0);
+  const maxUsers = data.reduce((max, item) => Math.max(max, item.users || 0), 0);
+
   return (
     <div className="w-full h-full flex-col">
-      <h2 className="card-title">EMI Affordability</h2>
-      <p className="card-subtitle">Distribution of users across EMI bands.</p>
-      
-      <div className="chart-container">
-        <ResponsiveContainer width="100%" height={350}>
-        <BarChart
-          data={data}
-          layout="vertical"
-          margin={{ top: 20, right: 30, left: 30, bottom: 40 }}
-        >
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" horizontal={false} />
-          <XAxis type="number" stroke="var(--text-tertiary)" tick={{fill: 'var(--text-tertiary)'}}>
-            <Label value="Number of Bookings" offset={-5} position="insideBottom" fill="var(--text-secondary)" fontSize={12} dy={15} />
-          </XAxis>
-          <YAxis dataKey="name" type="category" stroke="var(--text-tertiary)" tick={{fill: 'var(--text-tertiary)'}} width={80}>
-            <Label value="Monthly EMI (₹)" angle={-90} position="insideLeft" fill="var(--text-secondary)" fontSize={12} dx={-10} style={{ textAnchor: 'middle' }} />
-          </YAxis>
-          <Tooltip 
-            cursor={{ fill: 'var(--bg-hover)' }}
-            contentClassName="custom-tooltip"
-          />
-          <Bar dataKey="users" name="Users" radius={[0, 4, 4, 0]} fill="var(--secondary)">
-            <LabelList dataKey="users" position="right" fill="var(--text-primary)" fontSize={11} offset={8} />
-            {data.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={index < 4 ? 'var(--secondary)' : 'var(--primary)'} />
-            ))}
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
+      <div className="card-header">
+        <h2 className="card-title">EMI Affordability</h2>
+        <p className="card-subtitle">Distribution of bookings across monthly EMI bands</p>
       </div>
-      
+
+      <div className="chart-container" style={{ marginTop: 0 }}>
+        <ResponsiveContainer width="100%" height={330}>
+          <BarChart
+            data={data}
+            layout="vertical"
+            margin={{ top: 8, right: 44, left: 20, bottom: 28 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" horizontal={false} />
+            <XAxis
+              type="number"
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: 'var(--chart-axis-tick)', fontSize: 11 }}
+            >
+              <Label value="Number of Bookings" offset={-6} position="insideBottom" fill="var(--chart-axis-label)" fontSize={11} dy={14} />
+            </XAxis>
+            <YAxis
+              dataKey="name"
+              type="category"
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: 'var(--chart-axis-tick)', fontSize: 11 }}
+              width={80}
+            >
+              <Label value="Monthly EMI (₹)" angle={-90} position="insideLeft" fill="var(--chart-axis-label)" fontSize={11} dx={-10} style={{ textAnchor: 'middle' }} />
+            </YAxis>
+            <Tooltip
+              cursor={{ fill: 'var(--chart-cursor-fill)' }}
+              content={
+                <ChartTooltip
+                  valueFormatter={(value) => {
+                    const count = Number(value) || 0;
+                    const pct = totalUsers > 0 ? ((count / totalUsers) * 100).toFixed(1) : '0.0';
+                    return [`${count.toLocaleString('en-IN')} (${pct}%)`, 'Bookings'];
+                  }}
+                />
+              }
+            />
+            <Bar dataKey="users" name="Bookings" radius={[0, 3, 3, 0]} maxBarSize={24} isAnimationActive={false}>
+              <LabelList dataKey="users" position="right" fill="var(--text-primary)" fontSize={11} offset={8} />
+              {data.map((entry, index) => (
+                <Cell
+                  key={`cell-${index}`}
+                  fill="var(--primary)"
+                  fillOpacity={entry.users === maxUsers ? 0.95 : 0.65}
+                />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
       {insight && (
         <div className="insight-callout">
-          <span className="insight-callout-icon"><Sparkles size={15} /></span>
-          <span className="insight-callout-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(insight) }}></span>
+          <span className="insight-callout-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(insight) }} />
         </div>
       )}
     </div>

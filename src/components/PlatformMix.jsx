@@ -1,5 +1,4 @@
 import { memo } from 'react';
-import { Smartphone } from 'lucide-react';
 import { formatCurrency } from '../utils/dataProcessor';
 
 const PLATFORM_COLORS = {
@@ -17,11 +16,10 @@ const PlatformMix = memo(({ data = [], insight }) => {
 
   return (
     <div className="flex-col">
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
-        <Smartphone size={16} color="var(--primary)" />
-        <h2 className="card-title" style={{ marginBottom: 0 }}>Platform Mix</h2>
+      <div className="card-header">
+        <h2 className="card-title">Platform Mix</h2>
+        <p className="card-subtitle">Android vs iOS contribution across booking volume, loan value, and average ticket size</p>
       </div>
-      <p className="card-subtitle">Android vs iOS contribution across booking volume, loan value, and average ticket size.</p>
 
       <div className="platform-bars-stack">
         <div className="platform-bar-row">
@@ -60,15 +58,19 @@ const PlatformMix = memo(({ data = [], insight }) => {
       <div className="metric-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
         {platformData.map((platform) => {
           const valueSharePct = totalAmount > 0 ? (platform.amount / totalAmount) * 100 : 0;
+          const color = PLATFORM_COLORS[platform.name] || PLATFORM_COLORS.Unknown;
           return (
             <div key={platform.name} className="metric-item">
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span className="metric-label">{platform.name}</span>
+                <span className="metric-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+                  <span style={{ width: 7, height: 7, borderRadius: '50%', background: color }} />
+                  {platform.name}
+                </span>
                 <span style={{ fontSize: '0.72rem', color: 'var(--text-tertiary)', fontFamily: 'var(--font-mono)' }}>
                   {valueSharePct.toFixed(1)}% value
                 </span>
               </div>
-              <span className="metric-value" style={{ color: PLATFORM_COLORS[platform.name] || PLATFORM_COLORS.Unknown }}>
+              <span className="metric-value">
                 {platform.bookingShare.toFixed(1)}%
               </span>
               <span className="metric-sub">
@@ -84,7 +86,6 @@ const PlatformMix = memo(({ data = [], insight }) => {
 
       {insight && (
         <div className="insight-callout">
-          <span className="insight-callout-icon"><Smartphone size={15} /></span>
           <span className="insight-callout-text">{insight}</span>
         </div>
       )}

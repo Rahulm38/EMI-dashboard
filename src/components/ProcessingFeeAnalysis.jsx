@@ -1,9 +1,10 @@
-import { BarChart, Bar, XAxis, YAxis, Cell, Tooltip, ResponsiveContainer } from 'recharts';
-import { Sparkles } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, Cell, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import ChartTooltip from './ChartTooltip';
 
-const COLORS = ['var(--primary)', 'var(--accent-teal)', 'var(--accent-orange)', 'var(--accent-purple)', 'var(--secondary)'];
+const ProcessingFeeAnalysis = ({ feeData = [], insight }) => {
+  const totalCount = feeData.reduce((sum, item) => sum + (item.count || 0), 0);
+  const maxCount = feeData.reduce((max, item) => Math.max(max, item.count || 0), 0);
 
-const ProcessingFeeAnalysis = ({ feeData, insight }) => {
   return (
     <div className="w-full h-full flex-col">
       <div className="card-header">
@@ -18,27 +19,42 @@ const ProcessingFeeAnalysis = ({ feeData, insight }) => {
             data={feeData}
             margin={{ top: 10, right: 56, left: 10, bottom: 8 }}
           >
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" horizontal={false} />
             <XAxis type="number" hide />
             <YAxis
               dataKey="name"
               type="category"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
+              tick={{ fill: 'var(--chart-axis-tick)', fontSize: 11 }}
               width={96}
             />
             <Tooltip
               cursor={{ fill: 'var(--chart-cursor-fill)' }}
-              formatter={(value) => [`${value.toLocaleString('en-IN')} bookings`, 'Count']}
+              content={
+                <ChartTooltip
+                  valueFormatter={(value) => {
+                    const count = Number(value) || 0;
+                    const pct = totalCount > 0 ? ((count / totalCount) * 100).toFixed(1) : '0.0';
+                    return [`${count.toLocaleString('en-IN')} (${pct}%)`, 'Bookings'];
+                  }}
+                />
+              }
             />
             <Bar
               dataKey="count"
-              radius={[0, 5, 5, 0]}
-              barSize={24}
-              label={{ position: 'right', fill: 'var(--text-primary)', fontSize: 12, fontWeight: 600 }}
+              name="Bookings"
+              radius={[0, 3, 3, 0]}
+              barSize={22}
+              isAnimationActive={false}
+              label={{ position: 'right', fill: 'var(--text-primary)', fontSize: 11, fontWeight: 600 }}
             >
               {feeData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                <Cell
+                  key={`cell-${index}`}
+                  fill="var(--primary)"
+                  fillOpacity={entry.count === maxCount ? 0.95 : 0.62}
+                />
               ))}
             </Bar>
           </BarChart>
@@ -47,7 +63,6 @@ const ProcessingFeeAnalysis = ({ feeData, insight }) => {
 
       {insight && (
         <div className="insight-callout" style={{ marginTop: 'auto' }}>
-          <span className="insight-callout-icon"><Sparkles size={15} /></span>
           <span className="insight-callout-text">{insight}</span>
         </div>
       )}

@@ -1,24 +1,32 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Label, LabelList } from 'recharts';
-import { Lightbulb } from 'lucide-react';
 import DOMPurify from 'dompurify';
 import { formatCurrency } from '../utils/dataProcessor';
 
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     const data = payload[0].payload;
+    const gap = data.iShare - data.pShare;
     return (
       <div className="chart-tooltip">
         <div className="tooltip-title">{label}</div>
         <div className="tooltip-item">
-          <span className="tooltip-label">Share of Principal:</span>
-          <span className="tooltip-value" style={{ color: 'var(--text-tertiary)' }}>
-            {data.pShare.toFixed(1)}%
+          <span className="tooltip-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+            <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--primary)' }} />
+            Share of Principal
           </span>
+          <span className="tooltip-value">{data.pShare.toFixed(1)}%</span>
         </div>
         <div className="tooltip-item">
-          <span className="tooltip-label">Share of Interest:</span>
-          <span className="tooltip-value" style={{ color: 'var(--emerald)' }}>
-            {data.iShare.toFixed(1)}%
+          <span className="tooltip-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+            <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--emerald)' }} />
+            Share of Interest
+          </span>
+          <span className="tooltip-value">{data.iShare.toFixed(1)}%</span>
+        </div>
+        <div className="tooltip-item">
+          <span className="tooltip-label">Yield Gap</span>
+          <span className="tooltip-value" style={{ color: gap >= 0 ? 'var(--emerald)' : 'var(--rose)' }}>
+            {gap >= 0 ? '+' : ''}{gap.toFixed(1)}pt
           </span>
         </div>
       </div>
@@ -30,10 +38,9 @@ const CustomTooltip = ({ active, payload, label }) => {
 const RevenueYieldCharts = ({ tenureData, roiData, summary, roiInsight }) => {
   if (!tenureData || tenureData.length === 0 || !roiData || roiData.length === 0) return null;
 
-  // Calculate dynamic insight for tenure gap
   let insightContent = null;
   let widest = null;
-  tenureData.forEach(r => {
+  tenureData.forEach((r) => {
     const gap = r.iShare - r.pShare;
     if (r.pShare > 0 && (!widest || Math.abs(gap) > Math.abs(widest.gap))) {
       widest = { ...r, gap };
@@ -50,29 +57,28 @@ const RevenueYieldCharts = ({ tenureData, roiData, summary, roiInsight }) => {
 
   const safeSummary = summary || {};
 
-
   return (
     <div style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
       <div className="card-header">
         <h2 className="card-title revenue-yield-title">Interest Income</h2>
-        <p className="card-subtitle">What the book actually earns: comparing capital deployed vs interest returned</p>
+        <p className="card-subtitle">Capital deployed vs interest returned across tenure and ROI bands</p>
       </div>
       <div className="revenue-stat-grid">
         <div className="metric-item revenue-stat-card">
           <span className="metric-label">Total Income (Int+Fee)</span>
-          <span className="metric-value" style={{ color: 'var(--emerald)' }}>
+          <span className="metric-value">
             {formatCurrency(safeSummary.totalInterestIncome || 0)}
           </span>
         </div>
         <div className="metric-item revenue-stat-card">
           <span className="metric-label">Interest Income</span>
-          <span className="metric-value" style={{ color: 'var(--accent-orange)' }}>
+          <span className="metric-value">
             {formatCurrency(safeSummary.totalInterest || 0)}
           </span>
         </div>
         <div className="metric-item revenue-stat-card">
           <span className="metric-label">Processing Fee</span>
-          <span className="metric-value" style={{ color: 'var(--accent-purple)' }}>
+          <span className="metric-value">
             {formatCurrency(safeSummary.totalProcessingFee || 0)}
           </span>
         </div>
@@ -84,57 +90,49 @@ const RevenueYieldCharts = ({ tenureData, roiData, summary, roiInsight }) => {
         </div>
         <div className="metric-item revenue-stat-card">
           <span className="metric-label">Referral Users</span>
-          <span className="metric-value" style={{ color: 'var(--text-tertiary)' }}>
+          <span className="metric-value">
             {safeSummary.referralCount || 0}/{safeSummary.totalBookings || 0}
           </span>
         </div>
       </div>
 
-
-      <h3 className="revenue-chart-heading">Interest Income by Segment</h3>
-      <p className="card-subtitle">Comparing capital deployed vs interest returned across tenure and ROI bands</p>
-
       <div className="revenue-chart-grid">
-        
-        {/* By Tenure Chart */}
         <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-          <h3 style={{ fontSize: '14px', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>Interest Income by Tenure</h3>
+          <h3 className="revenue-chart-heading">By Tenure</h3>
           <div style={{ height: '300px', width: '100%' }}>
             <ResponsiveContainer>
-              <BarChart data={tenureData} margin={{ top: 14, right: 20, left: 16, bottom: 26 }}>
+              <BarChart data={tenureData} margin={{ top: 14, right: 16, left: 16, bottom: 26 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
-                <XAxis 
-                  dataKey="name" 
-                  stroke="var(--text-tertiary)" 
-                  tick={{ fill: 'var(--text-tertiary)' }}
+                <XAxis
+                  dataKey="name"
+                  tick={{ fill: 'var(--chart-axis-tick)', fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
                 >
-                  <Label value="Tenure" offset={-14} position="insideBottom" fill="var(--text-tertiary)" fontSize={11} />
+                  <Label value="Tenure" offset={-14} position="insideBottom" fill="var(--chart-axis-label)" fontSize={11} />
                 </XAxis>
-                <YAxis 
-                  stroke="var(--text-tertiary)" 
-                  tick={{ fill: 'var(--text-tertiary)' }}
+                <YAxis
+                  tick={{ fill: 'var(--chart-axis-tick)', fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(value) => `${value}%`}
                   domain={[0, (dataMax) => Math.min(100, Math.ceil((dataMax + 10) / 10) * 10)]}
                 >
-                  <Label 
-                    value="Share (%)" 
-                    angle={-90} 
-                    position="insideLeft" 
-                    style={{ textAnchor: 'middle', fill: 'var(--text-secondary)' }} 
+                  <Label
+                    value="Share (%)"
+                    angle={-90}
+                    position="insideLeft"
+                    style={{ textAnchor: 'middle', fill: 'var(--chart-axis-label)' }}
                     dx={-10}
                     fontSize={11}
                   />
                 </YAxis>
                 <Tooltip content={<CustomTooltip />} cursor={{ fill: 'var(--chart-cursor-fill)' }} />
-                <Legend verticalAlign="top" align="center" wrapperStyle={{ fontSize: '12px', paddingBottom: '20px' }} />
-                <Bar name="Share of Principal" dataKey="pShare" fill="var(--primary)" radius={[4, 4, 0, 0]}>
+                <Legend verticalAlign="top" align="left" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: '12px', paddingBottom: '14px' }} />
+                <Bar name="Share of Principal" dataKey="pShare" fill="var(--primary)" fillOpacity={0.82} radius={[3, 3, 0, 0]} isAnimationActive={false}>
                   <LabelList dataKey="pShare" position="top" formatter={(v) => `${v.toFixed(0)}%`} fill="var(--text-secondary)" fontSize={10} />
                 </Bar>
-                <Bar name="Share of Interest Income" dataKey="iShare" fill="var(--emerald)" radius={[4, 4, 0, 0]}>
+                <Bar name="Share of Interest" dataKey="iShare" fill="var(--emerald)" fillOpacity={0.85} radius={[3, 3, 0, 0]} isAnimationActive={false}>
                   <LabelList dataKey="iShare" position="top" formatter={(v) => `${v.toFixed(0)}%`} fill="var(--text-secondary)" fontSize={10} />
                 </Bar>
               </BarChart>
@@ -142,51 +140,47 @@ const RevenueYieldCharts = ({ tenureData, roiData, summary, roiInsight }) => {
           </div>
           {insightContent && (
             <div className="insight-callout" style={{ marginTop: '0.5rem' }}>
-              <span className="insight-callout-icon"><Lightbulb size={15} /></span>
-              <span className="insight-callout-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(insightContent) }}></span>
+              <span className="insight-callout-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(insightContent) }} />
             </div>
           )}
         </div>
 
-        {/* By ROI Chart */}
         <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-          <h3 style={{ fontSize: '14px', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>Interest Income by ROI Band</h3>
+          <h3 className="revenue-chart-heading">By ROI Band</h3>
           <div style={{ height: '300px', width: '100%' }}>
             <ResponsiveContainer>
-              <BarChart data={roiData} margin={{ top: 14, right: 20, left: 16, bottom: 26 }}>
+              <BarChart data={roiData} margin={{ top: 14, right: 16, left: 16, bottom: 26 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
-                <XAxis 
-                  dataKey="name" 
-                  stroke="var(--text-tertiary)" 
-                  tick={{ fill: 'var(--text-tertiary)' }}
+                <XAxis
+                  dataKey="name"
+                  tick={{ fill: 'var(--chart-axis-tick)', fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
                 >
-                  <Label value="ROI Band" offset={-14} position="insideBottom" fill="var(--text-tertiary)" fontSize={11} />
+                  <Label value="ROI Band" offset={-14} position="insideBottom" fill="var(--chart-axis-label)" fontSize={11} />
                 </XAxis>
-                <YAxis 
-                  stroke="var(--text-tertiary)" 
-                  tick={{ fill: 'var(--text-tertiary)' }}
+                <YAxis
+                  tick={{ fill: 'var(--chart-axis-tick)', fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(value) => `${value}%`}
                   domain={[0, (dataMax) => Math.min(100, Math.ceil((dataMax + 10) / 10) * 10)]}
                 >
-                  <Label 
-                    value="Share (%)" 
-                    angle={-90} 
-                    position="insideLeft" 
-                    style={{ textAnchor: 'middle', fill: 'var(--text-secondary)' }} 
+                  <Label
+                    value="Share (%)"
+                    angle={-90}
+                    position="insideLeft"
+                    style={{ textAnchor: 'middle', fill: 'var(--chart-axis-label)' }}
                     dx={-10}
                     fontSize={11}
                   />
                 </YAxis>
                 <Tooltip content={<CustomTooltip />} cursor={{ fill: 'var(--chart-cursor-fill)' }} />
-                <Legend verticalAlign="top" align="center" wrapperStyle={{ fontSize: '12px', paddingBottom: '20px' }} />
-                <Bar name="Share of Principal" dataKey="pShare" fill="var(--primary)" radius={[4, 4, 0, 0]}>
+                <Legend verticalAlign="top" align="left" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: '12px', paddingBottom: '14px' }} />
+                <Bar name="Share of Principal" dataKey="pShare" fill="var(--primary)" fillOpacity={0.82} radius={[3, 3, 0, 0]} isAnimationActive={false}>
                   <LabelList dataKey="pShare" position="top" formatter={(v) => `${v.toFixed(0)}%`} fill="var(--text-secondary)" fontSize={10} />
                 </Bar>
-                <Bar name="Share of Interest Income" dataKey="iShare" fill="var(--emerald)" radius={[4, 4, 0, 0]}>
+                <Bar name="Share of Interest" dataKey="iShare" fill="var(--emerald)" fillOpacity={0.85} radius={[3, 3, 0, 0]} isAnimationActive={false}>
                   <LabelList dataKey="iShare" position="top" formatter={(v) => `${v.toFixed(0)}%`} fill="var(--text-secondary)" fontSize={10} />
                 </Bar>
               </BarChart>
@@ -194,14 +188,12 @@ const RevenueYieldCharts = ({ tenureData, roiData, summary, roiInsight }) => {
           </div>
           {roiInsight && (
             <div className="insight-callout" style={{ marginTop: '0.5rem' }}>
-              <span className="insight-callout-icon"><Lightbulb size={15} /></span>
               <span className="insight-callout-text">
                 <strong>ROI tolerance is real.</strong> {roiInsight}
               </span>
             </div>
           )}
         </div>
-
       </div>
     </div>
   );

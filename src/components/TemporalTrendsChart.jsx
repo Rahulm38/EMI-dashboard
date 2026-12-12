@@ -5,15 +5,16 @@ import {
   CartesianGrid,
   ComposedChart,
   Label,
+  Legend,
   Line,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
-import { Sparkles } from 'lucide-react';
 import DOMPurify from 'dompurify';
 import { formatCurrency } from '../utils/dataProcessor';
+import ChartTooltip from './ChartTooltip';
 
 const MODES = [
   { key: 'daily', label: 'Daily' },
@@ -64,7 +65,6 @@ const TemporalTrendsChart = memo(({ timeData, insight }) => {
       }, []);
     }
 
-    // Daily with 7-day moving average for bookings
     return daily.map((item, idx) => {
       const windowStart = Math.max(0, idx - 6);
       const windowSlice = daily.slice(windowStart, idx + 1);
@@ -84,13 +84,13 @@ const TemporalTrendsChart = memo(({ timeData, insight }) => {
 
   return (
     <div className="w-full h-full flex-col">
-      <div className="matrix-card-toolbar">
+      <div className="matrix-card-toolbar card-header">
         <div className="matrix-card-heading">
           <h2 className="card-title">Conversion Velocity</h2>
           <p className="card-subtitle">
-            {mode === 'daily' && 'Daily booking count (bars), 7-day moving average (dashed), and converted value (line).'}
-            {mode === 'weekly' && '7-day rolled-up booking count and total converted loan book.'}
-            {mode === 'cumulative' && 'Cumulative bookings and total principal book built across the period.'}
+            {mode === 'daily' && 'Daily bookings, 7-day moving average, and converted loan book'}
+            {mode === 'weekly' && '7-day rolled-up bookings and converted loan book'}
+            {mode === 'cumulative' && 'Cumulative bookings and principal built across the period'}
           </p>
         </div>
 
@@ -109,35 +109,30 @@ const TemporalTrendsChart = memo(({ timeData, insight }) => {
         </div>
       </div>
 
-      <div style={{ height: 340, minHeight: 340, marginTop: '1.25rem', flex: 1 }}>
+      <div style={{ height: 340, minHeight: 340, flex: 1 }}>
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 16, right: 24, left: 24, bottom: 28 }}>
+          <ComposedChart data={chartData} margin={{ top: 8, right: 20, left: 20, bottom: 20 }}>
             <defs>
-              <linearGradient id="emiAmountFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--accent-orange)" stopOpacity={0.22} />
-                <stop offset="95%" stopColor="var(--accent-orange)" stopOpacity={0.01} />
-              </linearGradient>
               <linearGradient id="emiCumulativeFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.24} />
-                <stop offset="95%" stopColor="var(--primary)" stopOpacity={0.02} />
+                <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.14} />
+                <stop offset="95%" stopColor="var(--primary)" stopOpacity={0.01} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
             <XAxis
               dataKey="name"
-              stroke="var(--chart-axis-line)"
+              axisLine={false}
+              tickLine={false}
               tick={{ fill: 'var(--chart-axis-tick)', fontSize: 11 }}
               minTickGap={16}
               interval={tickInterval}
-              tickLine={false}
             />
             <YAxis
               yAxisId="left"
-              stroke="var(--primary)"
               tick={{ fill: 'var(--chart-axis-tick)', fontSize: 11 }}
               tickLine={false}
               axisLine={false}
-              domain={[0, (dataMax) => Math.ceil(dataMax * 1.25)]}
+              domain={[0, (dataMax) => Math.ceil(dataMax * 1.22)]}
             >
               <Label
                 value={mode === 'cumulative' ? 'Cumulative Bookings' : 'Bookings'}
@@ -152,7 +147,6 @@ const TemporalTrendsChart = memo(({ timeData, insight }) => {
             <YAxis
               yAxisId="right"
               orientation="right"
-              stroke="var(--accent-orange)"
               tick={{ fill: 'var(--chart-axis-tick)', fontSize: 11 }}
               tickLine={false}
               axisLine={false}
@@ -170,13 +164,24 @@ const TemporalTrendsChart = memo(({ timeData, insight }) => {
               />
             </YAxis>
             <Tooltip
-              contentClassName="custom-tooltip"
-              formatter={(value, name) => {
-                if (String(name).includes('Value') || String(name).includes('Amount')) {
-                  return [formatCurrency(value), name];
-                }
-                return [value, name];
-              }}
+              cursor={{ fill: 'var(--chart-cursor-fill)' }}
+              content={
+                <ChartTooltip
+                  valueFormatter={(value, name) => {
+                    if (String(name).includes('Value')) {
+                      return [formatCurrency(value), name];
+                    }
+                    return [typeof value === 'number' ? value.toLocaleString('en-IN') : value, name];
+                  }}
+                />
+              }
+            />
+            <Legend
+              verticalAlign="top"
+              align="left"
+              iconType="circle"
+              iconSize={8}
+              wrapperStyle={{ fontSize: '12px', paddingBottom: '14px' }}
             />
 
             {mode === 'cumulative' ? (
@@ -187,7 +192,7 @@ const TemporalTrendsChart = memo(({ timeData, insight }) => {
                   dataKey="count"
                   name="Cumulative Bookings"
                   stroke="var(--primary)"
-                  strokeWidth={2.2}
+                  strokeWidth={2}
                   fill="url(#emiCumulativeFill)"
                   isAnimationActive={false}
                 />
@@ -196,8 +201,8 @@ const TemporalTrendsChart = memo(({ timeData, insight }) => {
                   type="monotone"
                   dataKey="amount"
                   name="Cumulative Value"
-                  stroke="var(--accent-orange)"
-                  strokeWidth={2.5}
+                  stroke="var(--emerald)"
+                  strokeWidth={2}
                   dot={false}
                   isAnimationActive={false}
                 />
@@ -209,9 +214,9 @@ const TemporalTrendsChart = memo(({ timeData, insight }) => {
                   dataKey="count"
                   name="Bookings"
                   fill="var(--primary)"
-                  fillOpacity={0.82}
-                  radius={[4, 4, 0, 0]}
-                  maxBarSize={32}
+                  fillOpacity={0.78}
+                  radius={[3, 3, 0, 0]}
+                  maxBarSize={28}
                   isAnimationActive={false}
                 />
                 {mode === 'daily' && (
@@ -220,22 +225,22 @@ const TemporalTrendsChart = memo(({ timeData, insight }) => {
                     type="monotone"
                     dataKey="avg7d"
                     name="7d Avg Bookings"
-                    stroke="var(--emerald)"
-                    strokeWidth={2}
+                    stroke="var(--text-primary)"
+                    strokeWidth={1.75}
                     strokeDasharray="4 4"
                     dot={false}
                     isAnimationActive={false}
                   />
                 )}
-                <Area
+                <Line
                   yAxisId="right"
                   type="monotone"
                   dataKey="amount"
                   name="Converted Value"
-                  stroke="var(--accent-orange)"
-                  strokeWidth={2.4}
-                  fill="url(#emiAmountFill)"
-                  dot={chartData.length <= 16 ? { r: 3.5 } : false}
+                  stroke="var(--emerald)"
+                  strokeWidth={2}
+                  dot={chartData.length <= 16 ? { r: 2.5, strokeWidth: 0, fill: 'var(--emerald)' } : false}
+                  activeDot={{ r: 4 }}
                   isAnimationActive={false}
                 />
               </>
@@ -246,7 +251,6 @@ const TemporalTrendsChart = memo(({ timeData, insight }) => {
 
       {insight && (
         <div className="insight-callout">
-          <span className="insight-callout-icon"><Sparkles size={15} /></span>
           <span className="insight-callout-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(insight) }} />
         </div>
       )}

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  BarChart3,
   Download,
   Mail,
   Moon,
@@ -8,6 +7,15 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import { WORKSPACE_TABS } from '../utils/workspaces';
+
+const BrandMark = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="3" y="4.5" width="18" height="3" rx="1.5" fill="currentColor" />
+    <rect x="3" y="10.5" width="13.5" height="3" rx="1.5" fill="currentColor" fillOpacity="0.8" />
+    <rect x="3" y="16.5" width="8.5" height="3" rx="1.5" fill="#3b82f6" />
+    <circle cx="19" cy="18" r="2" fill="currentColor" />
+  </svg>
+);
 
 const ThemeSwitch = () => {
   const [theme, setTheme] = useState(() => localStorage.getItem('emi_dashboard_theme') || 'light');
@@ -52,7 +60,7 @@ const AppSidebar = ({
     <div className="sidebar-top">
       <div className="sidebar-brand">
         <div className="header-brand-mark" aria-hidden="true">
-          <BarChart3 size={16} strokeWidth={2.2} />
+          <BrandMark />
         </div>
         <span className="sidebar-brand-name">EMI Studio</span>
       </div>

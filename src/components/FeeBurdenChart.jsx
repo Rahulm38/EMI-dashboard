@@ -1,7 +1,7 @@
 import { memo, useMemo } from 'react';
 import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Label } from 'recharts';
-import { Sparkles } from 'lucide-react';
 import { formatCurrency } from '../utils/dataProcessor';
+import ChartTooltip from './ChartTooltip';
 
 const MAX_SVG_POINTS = 450;
 
@@ -39,14 +39,15 @@ const FeeBurdenChart = memo(({ data, feeBurdenByBracket }) => {
 
       <div style={{ height: 300, minHeight: 300 }}>
         <ResponsiveContainer width="100%" height="100%">
-          <ScatterChart margin={{ top: 16, right: 20, left: 16, bottom: 26 }}>
+          <ScatterChart margin={{ top: 12, right: 20, left: 16, bottom: 26 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
             <XAxis
               type="number"
               dataKey="ticketSize"
               name="Ticket Size"
-              stroke="var(--chart-axis-line)"
-              tick={{ fill: 'var(--chart-axis-tick)' }}
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: 'var(--chart-axis-tick)', fontSize: 11 }}
               label={{ value: 'Ticket Size (₹)', position: 'insideBottom', offset: -6, fill: 'var(--chart-axis-label)', fontSize: 11, dy: 14 }}
               tickFormatter={(val) => {
                 if (val >= 100000) return `${(val / 100000).toFixed(1)}L`;
@@ -58,29 +59,34 @@ const FeeBurdenChart = memo(({ data, feeBurdenByBracket }) => {
               type="number"
               dataKey="feePct"
               name="Fee Burden"
-              stroke="var(--chart-axis-line)"
-              tick={{ fill: 'var(--chart-axis-tick)' }}
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: 'var(--chart-axis-tick)', fontSize: 11 }}
               tickFormatter={(val) => `${val.toFixed(0)}%`}
             >
               <Label value="Fee vs Principal (%)" angle={-90} position="insideLeft" fill="var(--chart-axis-label)" fontSize={11} dx={-8} style={{ textAnchor: 'middle' }} />
             </YAxis>
 
             <Tooltip
-              cursor={{ strokeDasharray: '3 3' }}
-              formatter={(value, name) => {
-                if (name === 'Ticket Size') return formatCurrency(value);
-                if (name === 'Fee Burden') return `${value.toFixed(2)}%`;
-                return value;
-              }}
+              cursor={{ strokeDasharray: '3 3', stroke: 'var(--chart-axis-line)' }}
+              content={
+                <ChartTooltip
+                  labelFormatter={() => 'Booking'}
+                  valueFormatter={(value, name) => {
+                    if (name === 'Ticket Size') return [formatCurrency(value), name];
+                    if (name === 'Fee Burden') return [`${Number(value).toFixed(2)}%`, name];
+                    return [value, name];
+                  }}
+                />
+              }
             />
 
-            <Scatter name="Bookings" data={sampledData} fill="var(--accent-purple)" fillOpacity={0.55} isAnimationActive={false} />
+            <Scatter name="Bookings" data={sampledData} fill="var(--primary)" fillOpacity={0.5} isAnimationActive={false} />
           </ScatterChart>
         </ResponsiveContainer>
       </div>
 
       <div className="insight-callout" style={{ marginTop: 'auto' }}>
-        <span className="insight-callout-icon"><Sparkles size={15} /></span>
         <span className="insight-callout-text">{insight}</span>
       </div>
     </div>
